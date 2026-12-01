@@ -23,6 +23,11 @@ for fname in $(git diff --name-only); do
         echo "Checking $fname with bash linter"
         bashlint "$fname"
     fi
+    # The topology viewer is a built, minified bundle.
+    if [[ $fname == src/html/topology/* ]]
+    then
+        continue
+    fi
     if [[ $fname == *.html ]]
     then
         echo "Checking $fname with js-beautify linters"

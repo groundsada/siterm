@@ -32,15 +32,15 @@
                 <div class="row">
                     <div class="col">
                         <label>Filter switch</label>
-                        <select name="filterswitch" id="filterswitch" style="width: 220px" multiple multiselect-search="true" multiselect-select-all="true" multiselect-max-items="3" onchange="scheduleArchifyLoad()"></select>
+                        <select name="filterswitch" id="filterswitch" style="width: 220px" multiple multiselect-search="true" multiselect-select-all="true" multiselect-max-items="3" onchange="scheduleTopologyLoad()"></select>
                         <label>Filter Server</label>
-                        <select name="filterserver" id="filterserver" style="width: 220px" multiple multiselect-search="true" multiselect-select-all="true" multiselect-max-items="3" onchange="scheduleArchifyLoad()"></select>
+                        <select name="filterserver" id="filterserver" style="width: 220px" multiple multiselect-search="true" multiselect-select-all="true" multiselect-max-items="3" onchange="scheduleTopologyLoad()"></select>
                         <label for="filterpath">Active path</label>
-                        <select name="filterpath" id="filterpath" style="max-width: 420px" onchange="scheduleArchifyLoad()">
+                        <select name="filterpath" id="filterpath" style="max-width: 420px" onchange="scheduleTopologyLoad()">
                             <option value="">All links</option>
                         </select>
                         <span id="topo-status" class="text-muted small ms-2"></span>
-                        <iframe id="topo" class="topo-frame" title="Site topology" sandbox="allow-scripts allow-downloads"></iframe>
+                        <iframe id="topo" class="topo-frame" title="Site topology" src="topology/embed.html" sandbox="allow-scripts allow-downloads"></iframe>
                     </div>
                 </div>
             </main>

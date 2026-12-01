@@ -1,8 +1,10 @@
 SiteRMAuth.setupAjaxAuth();
 var configdata = fetchConfig();
 var sitename = configdata ? configdata["general"]["sitename"] : null;
-var archifyRequest = null;
-var archifyTimer = null;
+var topoRequest = null;
+var topoTimer = null;
+var topoGraph = null;
+var topoReady = false;
 
 // Fill the switch/server filters; runs synchronously so multiselect.js sees the options on window load.
 function loadFilters() {
@@ -68,10 +70,10 @@ function loadPaths() {
     });
 }
 
-// Render the Archify diagram server side and show it in the sandboxed iframe (no same-origin access to the JWT).
-function loadArchify() {
-    if (archifyRequest) {
-        archifyRequest.abort();
+// Fetch the graph with the page's JWT and hand it to the viewer in the sandboxed iframe (no same-origin access to the JWT).
+function loadTopology() {
+    if (topoRequest) {
+        topoRequest.abort();
     }
     var params = {
         switch: $("#filterswitch").val() || [],
@@ -80,41 +82,55 @@ function loadArchify() {
     if ($("#filterpath").val()) {
         params.path = $("#filterpath").val();
     }
-    $("#topo-status").text("Rendering topology...");
-    archifyRequest = $.ajax({
-        url: "/api/" + sitename + "/topo/archify",
+    $("#topo-status").text("Loading topology...");
+    topoRequest = $.ajax({
+        url: "/api/" + sitename + "/topo/graph",
         data: params,
         traditional: true,
-        dataType: "text",
+        dataType: "json",
         error: function(xhr, status, error) {
             if (status === "abort") {
                 return;
             }
             $("#topo-status").text("");
             showAjaxWarning(
-                "Failed to render topology",
+                "Failed to load topology",
                 escapeHtml(`HTTP ${xhr.status} – ${error} - xhr: ${xhr.responseText}`)
             );
             console.error("AJAX error:", status, xhr.responseText);
         },
-        success: function(html) {
-            var frame = document.getElementById("topo");
-            $("#topo-status").text("Loading diagram...");
-            frame.onload = function() {
-                $("#topo-status").text("");
-            };
-            frame.srcdoc = html;
+        success: function(graph) {
+            $("#topo-status").text("");
+            topoGraph = graph;
+            sendTopology();
         },
     });
 }
 
-function scheduleArchifyLoad() {
-    clearTimeout(archifyTimer);
-    archifyTimer = setTimeout(loadArchify, 400);
+function sendTopology() {
+    var frame = document.getElementById("topo");
+    if (topoGraph && topoReady) {
+        frame.contentWindow.postMessage({
+            topology: topoGraph
+        }, "*");
+    }
+}
+
+// The viewer announces itself once loaded; it may finish before or after the graph arrives.
+window.addEventListener("message", function(event) {
+    if (event.source === document.getElementById("topo").contentWindow && event.data && event.data.topologyReady) {
+        topoReady = true;
+        sendTopology();
+    }
+});
+
+function scheduleTopologyLoad() {
+    clearTimeout(topoTimer);
+    topoTimer = setTimeout(loadTopology, 400);
 }
 
 if (sitename) {
     loadFilters();
     loadPaths();
-    $(document).ready(loadArchify);
+    $(document).ready(loadTopology);
 }
