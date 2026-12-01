@@ -9,6 +9,7 @@ Date: 2026/10/30
 """
 
 import re
+from collections import Counter
 
 from SiteRMLibs.DefaultParams import SERVICE_DEAD_TIMEOUT
 
@@ -263,17 +264,49 @@ def _deviceStates(topology, devices, health):
     return out
 
 
+def _plural(count, noun):
+    """Return "1 link", "2 links", "2 switches"."""
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}{'es' if noun.endswith('h') else 's'}"
+
+
 def _linkPorts(link):
     """Describe one physical link for the edge tooltip: both ends and the speed (or down)."""
     ends = [f"{dev}:{end['port']}" if end["port"] else dev for dev, end in sorted(link["ends"].items())]
     return f"{ends[0]} <-> {ends[1]} ({_linkState(link)})"
 
 
+def _detail(name, devtype, links, state, alias):
+    """The metadata line under a device name, e.g. "1 link · 100G · agent OK"; a WAN peer shows its remote switch:port."""
+    if alias:
+        return ":".join(alias.split(":")[-2:])
+    parts = [_plural(len(links), "link") if links else "no links"]
+    speeds = {_linkState(link) for link in links} - {"unknown speed"}
+    if len(speeds) == 1:
+        parts.append(speeds.pop())
+    if state is not None:
+        parts.append(f"agent {state}" if devtype == "server" else ("fetch error" if state == "FAILED" else "fetch OK"))
+    del name
+    return " · ".join(parts)
+
+
+def _subtitle(devices, health, path):
+    """Device counts, frontend health and the selected path, e.g. "1 switch, 39 servers, 0 WAN peers; frontend OK"."""
+    counts = Counter(devices.values())
+    nouns = ([("site", "site")] if counts["site"] else []) + [("switch", "switch"), ("server", "server"), ("cloud", "WAN peer")]
+    parts = [", ".join(_plural(counts[tier], noun) for tier, noun in nouns)]
+    if health is not None:
+        parts.append(f"frontend {_worst(entry['state'] for entry in health['frontend'])}")
+    if path is not None:
+        vlans = sorted({hop["vlan"] for ports in path["hops"].values() for hop in ports.values() if hop["vlan"] is not None})
+        parts.append(f"path VLAN {', '.join(str(vlan) for vlan in vlans) or '-'} ({path['state'] or 'unknown'})")
+    return "; ".join(parts)
+
+
 def buildGraph(topology, sitename, filters=None, health=None):  # pylint: disable=too-many-locals
-    """Return the {nodes, edges, health} graph the topology viewer draws, from topology.json content.
+    """Return the graph the topology viewer draws, from topology.json content.
 
     filters may hold "switch"/"server" name lists and a "path" from activePath; health comes from summarizeServiceStates.
-    Switches, servers and LAN nodes are grouped under the site; WAN peers under "WAN".
+    Every device carries its role (cloud, site, switch, server, lan), its health state when known, and a metadata line.
     """
     topology = topology if isinstance(topology, dict) else {}
     filters = filters or {}
@@ -281,25 +314,30 @@ def buildGraph(topology, sitename, filters=None, health=None):  # pylint: disabl
     devices = _selectDevices(topology, set(filters.get("switch") or []), set(filters.get("server") or []), path)
     pairs = _collectLinks(topology, devices)
     states = _deviceStates(topology, devices, health) if health is not None else {}
-    degree = {}
-    for left, right in pairs:
-        degree[left] = degree.get(left, 0) + 1
-        degree[right] = degree.get(right, 0) + 1
+    linksOf = {}
+    for (left, right), links in pairs.items():
+        linksOf.setdefault(left, []).extend(links)
+        linksOf.setdefault(right, []).extend(links)
     nodes = []
     for name, devtype in sorted(devices.items()):
         alias = _remoteAlias(topology[name]) if devtype == "cloud" else ""
+        state, issues = states.get(name, (None, []))
         nodes.append(
             {
                 "id": name,
                 "label": name,
                 "site": "WAN" if devtype == "cloud" else sitename,
                 "kind": "switch" if devtype in ("switch", "site") else "host",
-                "ports": [{"name": ":".join(alias.split(":")[-2:]), "vlan": None, "ipv4": None, "ipv6": None, "mac": None, "peer": None}] if alias else [],
+                "role": devtype,
+                "state": state,
+                "detail": _detail(name, devtype, linksOf.get(name, []), state, alias),
+                "issues": issues,
+                "ports": [],
                 "vlans": [],
                 "ips": [],
                 "macs": [],
                 "joint": None,
-                "degree": degree.get(name, 0),
+                "degree": len({dev for pair in pairs if name in pair for dev in pair} - {name}),
                 "endpoint": devtype == "server",
             }
         )
@@ -309,15 +347,19 @@ def buildGraph(topology, sitename, filters=None, health=None):  # pylint: disabl
             continue
         cloud = PORT_PEERS[0] in (devices[left], devices[right])
         vlans = sorted({str(hop["vlan"]) for dev in (left, right) for hop in path["hops"].get(dev, {}).values() if hop["vlan"] is not None}) if path else []
-        ports = [_linkPorts(link) for link in links]
-        edges.append({"id": f"{left}--{right}", "source": left, "target": right, "vlans": vlans, "ports": ports, "sessions": [], "scope": "interdomain" if cloud else "internal"})
-    issues = [issue for _, found in states.values() for issue in found]
-    worst = _worst(state for state, _ in states.values()) if states else "OK"
-    siteHealth = {
-        "managed": True,
-        "reason": None,
-        "total": len(states),
-        "warnings": [{"host": issue.split(":", 1)[0], "service": "", "state": worst, "detail": issue} for issue in issues],
-        "status": "ok" if worst == "OK" and not issues else "warning",
-    }
-    return {"name": f"{sitename} topology", "nodes": nodes, "edges": edges, "health": {sitename: siteHealth} if health is not None else {}}
+        speeds = sorted({_linkState(link) for link in links if not link["down"]} - {"unknown speed"})
+        edges.append(
+            {
+                "id": f"{left}--{right}",
+                "source": left,
+                "target": right,
+                "vlans": vlans,
+                "ports": [_linkPorts(link) for link in links],
+                "speed": speeds[0] if len(speeds) == 1 else "",
+                "down": all(link["down"] for link in links),
+                "sessions": [],
+                "scope": "interdomain" if cloud else "internal",
+            }
+        )
+    status = _worst(entry["state"] for entry in health["frontend"]) if health is not None else None
+    return {"name": f"{sitename} topology", "subtitle": _subtitle(devices, health, path), "status": status, "nodes": nodes, "edges": edges}
