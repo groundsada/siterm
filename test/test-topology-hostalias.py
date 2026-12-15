@@ -36,9 +36,11 @@ class StubConfig(dict):
         return "T0_TEST" if option == "sitename" else dict.get(self, section)
 
 
-def _host(name, lldp, **intfs):
-    config = {"agent": {"hostname": name, "interfaces": list(intfs)}, **{intf: {"isAlias": alias} for intf, alias in intfs.items()}}
-    speeds = {intf: {"bwParams": {"portSpeed": 100000}} for intf in intfs}
+def _host(name, lldp, runtime=None, **intfs):
+    config = {"agent": {"hostname": name, "interfaces": [*intfs, *(runtime or {})]}, **{intf: {"isAlias": alias} for intf, alias in intfs.items()}}
+    speeds = {intf: {"bwParams": {"portSpeed": 100000}} for intf in [*intfs, *(runtime or {})]}
+    for intf, alias in (runtime or {}).items():
+        speeds[intf]["isAlias"] = alias
     return {"Summary": {"config": config}, "NetInfo": {"interfaces": speeds, "lldp": lldp}}
 
 
@@ -51,7 +53,10 @@ HOSTS = {
     "behind": _host("behind", _lldp(("e0", SWITCH_MAC)), e0=ALIAS % 30),
     "internal": _host("internal", _lldp(("e0", "aa:bb:cc:00:00:02")), e0=LOCAL),
     "plain": _host("plain", _lldp(("e0", "aa:bb:cc:00:00:03")), e0=""),
+    "kube": _host("kube", {}, runtime={"e0": "uhnet.net:2021:hawaii-scidmz:kube"}),
+    "cabled": _host("cabled", _lldp(("e0", "aa:bb:cc:00:00:04"))),
 }
+HOSTS["cabled"]["Summary"]["config"].update({"e0": {"switch": "s0", "port": "1_2"}, "agent": {"hostname": "cabled", "interfaces": ["e0"]}})
 
 
 class StubDB:
@@ -96,7 +101,7 @@ class HostAliasLinksTest(unittest.TestCase):
 
     def test_one_peer_per_domain_with_every_unlinked_interface(self):
         peers = {name: entry for name, entry in self.out.items() if entry["DeviceInfo"]["type"] == "cloud"}
-        self.assertEqual(list(peers), ["al2s.example.edu"])
+        self.assertEqual(sorted(peers), ["al2s.example.edu", "uhnet.net"])
         self.assertEqual(
             peers["al2s.example.edu"]["topo"],
             {
@@ -108,7 +113,22 @@ class HostAliasLinksTest(unittest.TestCase):
     def test_switch_matched_and_internal_hosts_get_no_peer(self):
         self.assertEqual(self.out["behind"]["topo"]["e0"]["device"], "s0")
         linked = {link["device"] for entry in self.out.values() if entry["DeviceInfo"]["type"] == "cloud" for link in entry["topo"].values()}
-        self.assertEqual(linked, {"alba"})
+        self.assertEqual(linked, {"alba", "kube"})
+
+    def test_runtime_alias_without_urn_prefix_names_the_domain(self):
+        self.assertEqual(self.out["uhnet.net"]["topo"], {"hawaii-scidmz:kube": {"device": "kube", "port": {"isAlias": "uhnet.net:2021:hawaii-scidmz:kube"}, "localport": "e0", "bandwidth": 100000}})
+
+    def test_configured_switch_port_links_a_host_whose_lldp_matched_nothing(self):
+        self.assertEqual(self.out["cabled"]["topo"]["e0"]["device"], "s0")
+        self.assertEqual(self.out["cabled"]["topo"]["e0"]["port"], "1_2")
+
+    def test_placeholder_switch_and_lan_hidden_only_when_alone(self):
+        graph = buildGraph(self.out, "T0_TEST")
+        self.assertIn("s0", {node["id"] for node in graph["nodes"]})
+        idle = {name: entry for name, entry in self.out.items() if entry["DeviceInfo"]["type"] in ("switch", "lan")}
+        idle["lan-s0"] = {"topo": {"1_1": {"device": "s0", "port": {}, "localport": "1_1", "bandwidth": 0}}, "DeviceInfo": {"type": "lan", "name": "lan-s0"}}
+        placeholders = {"s0": self.out["s0"], "lan-s0": idle["lan-s0"], "host": {"topo": {}, "DeviceInfo": {"type": "server", "name": "host"}}}
+        self.assertEqual({node["id"] for node in buildGraph(placeholders, "T0_TEST")["nodes"]}, {"host"})
 
     def test_graph_joins_host_to_peer_with_both_links(self):
         graph = buildGraph(self.out, "T0_TEST")

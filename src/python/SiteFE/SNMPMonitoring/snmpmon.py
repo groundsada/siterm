@@ -115,6 +115,13 @@ class Topology:
         return {} if healthy or "unknown" in (operstatus.lower(), lineprotocol.lower()) else {"down": True}
 
     @staticmethod
+    def _aliasDomain(alias):
+        """Domain of an isAlias URN, with or without the urn:ogf:network: prefix"""
+        parts = str(alias).split(":")
+        rest = parts[3:] if parts[:3] == ["urn", "ogf", "network"] else parts
+        return rest[0] if rest else str(alias)
+
+    @staticmethod
     def _isLocalAlias(alias, domain, localDevices):
         """True if an isAlias URN (urn:ogf:network:<domain>:<year>:<device>:<port>) points to a device of this site"""
         parts = str(alias).split(":")
@@ -165,7 +172,7 @@ class Topology:
             if self._isLocalAlias(alias, domain, localDevices):
                 continue
             parts = alias.split(":")
-            peer = parts[3] if len(parts) > 3 else alias
+            peer = self._aliasDomain(alias)
             if peer not in wan_links:
                 wan_links[peer] = {"_id": incr, "topo": {}, "DeviceInfo": {"type": "cloud", "name": peer}}
                 incr += 1
@@ -212,15 +219,34 @@ class Topology:
             lan_links[name]["topo"][portname] = self._portLink(workdata, sw, portname, val)
         return lan_links
 
+    @staticmethod
+    def _hostPortSpeed(netinfo, port):
+        """Get Port Speed from Host NetInfo"""
+        bw = netinfo.get(port, {}).get("bwParams", {}).get("portSpeed", 0)
+        if bw:
+            return bw
+        return netinfo.get(port, {}).get("bwParams", {}).get("maximumCapacity", 0)
+
+    def _linkHostInterfaces(self, hostname, hostconfig, netinfo, hout, workdata):
+        """Link host interfaces no switch reported through LLDP: to the configured switch port, else return their isAlias as (host, interface, alias, speed)"""
+        aliases = []
+        for intf in hostconfig.get("agent", {}).get("interfaces", []):
+            if intf in hout["topo"]:
+                continue
+            swintf = hostconfig.get(intf, {}).get("port", "")
+            switch = hostconfig.get(intf, {}).get("switch", "")
+            alias = netinfo.get(intf, {}).get("isAlias") or hostconfig.get(intf, {}).get("isAlias")
+            if switch and swintf:
+                hout["topo"][intf] = {"device": switch, "port": swintf, "bandwidth": self._hostPortSpeed(netinfo, intf)}
+                hout["topo"][intf].update(self._lagInfo(workdata, switch, swintf, "remoteportchannel"))
+                hout["topo"][intf].update(self._downInfo(workdata, switch, swintf))
+                print(hout["topo"][intf])
+            elif alias:
+                aliases.append((hostname, intf, alias, self._hostPortSpeed(netinfo, intf)))
+        return aliases
+
     def gettopology(self):
         """Return all Switches information"""
-
-        def getHostPortSpeed(netinfo, port):
-            """Get Port Speed from Host NetInfo"""
-            bw = netinfo.get(port, {}).get("bwParams", {}).get("portSpeed", 0)
-            if bw:
-                return bw
-            return netinfo.get(port, {}).get("bwParams", {}).get("maximumCapacity", 0)
 
         workdata = {}
         incr = 0
@@ -296,32 +322,13 @@ class Topology:
                             {
                                 "device": remSwitch["switch"],
                                 "port": remPort,
-                                "bandwidth": getHostPortSpeed(netinfo, intf) or vals.get("speed", 0),
+                                "bandwidth": self._hostPortSpeed(netinfo, intf) or vals.get("speed", 0),
                             },
                         )
                         hout["topo"][intf].update(self._lagInfo(workdata, remSwitch["switch"], remPort, "remoteportchannel"))
                         hout["topo"][intf].update(self._downInfo(workdata, remSwitch["switch"], remPort))
                         print(hout["topo"][intf])
-            else:
-                for intf in hostconfig.get("agent", {}).get("interfaces", []):
-                    swintf = hostconfig.get(intf, {}).get("port", "")
-                    switch = hostconfig.get(intf, {}).get("switch", "")
-                    if switch and swintf:
-                        hout["topo"].setdefault(
-                            intf,
-                            {
-                                "device": switch,
-                                "port": swintf,
-                                "bandwidth": getHostPortSpeed(netinfo, intf),
-                            },
-                        )
-                        hout["topo"][intf].update(self._lagInfo(workdata, switch, swintf, "remoteportchannel"))
-                        hout["topo"][intf].update(self._downInfo(workdata, switch, swintf))
-                        print(hout["topo"][intf])
-            for intf in hostconfig.get("agent", {}).get("interfaces", []):
-                alias = hostconfig.get(intf, {}).get("isAlias")
-                if alias and intf not in hout["topo"]:
-                    hostAliases.append((hostname, intf, alias, getHostPortSpeed(netinfo, intf)))
+            hostAliases += self._linkHostInterfaces(hostname, hostconfig, netinfo, hout, workdata)
         wanLinks = self.getWANLinks(incr, workdata, set(out), hostAliases)
         lanLinks = self.getLANLinks(incr + len(wanLinks), workdata, out)
         out.update(wanLinks)

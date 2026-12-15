@@ -302,6 +302,18 @@ def _subtitle(devices, health, path):
     return "; ".join(parts)
 
 
+def _idlePlaceholders(topology, devices, pairs):
+    """Return the switches whose only links are to their own LAN node, and those LAN nodes: a configured stand-in with no device behind it."""
+    idle = set()
+    for name, devtype in devices.items():
+        if devtype != "switch" or _int(_field(topology[name], "DeviceInfo").get("errors")):
+            continue
+        peers = {dev for pair in pairs if name in pair for dev in pair} - {name}
+        if all(devices[peer] == "lan" for peer in peers):
+            idle.update({name, *peers})
+    return idle
+
+
 def buildGraph(topology, sitename, filters=None, health=None):  # pylint: disable=too-many-locals
     """Return the graph the topology viewer draws, from topology.json content.
 
@@ -313,6 +325,10 @@ def buildGraph(topology, sitename, filters=None, health=None):  # pylint: disabl
     path = filters.get("path")
     devices = _selectDevices(topology, set(filters.get("switch") or []), set(filters.get("server") or []), path)
     pairs = _collectLinks(topology, devices)
+    idle = _idlePlaceholders(topology, devices, pairs)
+    if set(devices) - idle:
+        devices = {name: devtype for name, devtype in devices.items() if name not in idle}
+        pairs = {pair: links for pair, links in pairs.items() if not idle & set(pair)}
     states = _deviceStates(topology, devices, health) if health is not None else {}
     linksOf = {}
     for (left, right), links in pairs.items():
