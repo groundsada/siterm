@@ -141,8 +141,8 @@ class Topology:
             link["membersdown"] = [member for member in members if self._downInfo(workdata, sw, member)]
         return link
 
-    def getWANLinks(self, incr, workdata, localDevices):
-        """Get WAN Links for visualization: ports marked wanlink, and isAlias ports that lead outside the site"""
+    def getWANLinks(self, incr, workdata, localDevices, hostAliases=()):
+        """Get WAN Links for visualization: ports marked wanlink, isAlias ports that lead outside the site, and host isAlias interfaces no switch reported"""
         wan_links = {}
         domain = self.config["MAIN"].get(getSiteNameFromConfig(self.config), {}).get("domain", "")
         for sw, portname, val in self._configPorts():
@@ -161,6 +161,16 @@ class Topology:
             )
             wan_links[f"wan{incr}"]["topo"].setdefault(val["isAlias"].split(":")[-1], self._portLink(workdata, sw, portname, val))
             incr += 1
+        for host, intf, alias, speed in hostAliases:
+            if self._isLocalAlias(alias, domain, localDevices):
+                continue
+            parts = alias.split(":")
+            peer = parts[3] if len(parts) > 3 else alias
+            if peer not in wan_links:
+                wan_links[peer] = {"_id": incr, "topo": {}, "DeviceInfo": {"type": "cloud", "name": peer}}
+                incr += 1
+            remote = ":".join(part.split("+")[-1] for part in parts[-2:])
+            wan_links[peer]["topo"][remote] = {"device": host, "port": {"isAlias": alias}, "localport": intf, "bandwidth": speed}
         return wan_links
 
     @staticmethod
@@ -257,6 +267,7 @@ class Topology:
                     swout["topo"][key].update(self._downInfo(workdata, switch, key))
                     print(swout["topo"][key])
         # Now lets get host information
+        hostAliases = []
         for host in self.dbI.get("hosts", orderby=["updatedate", "DESC"], limit=100):
             parsedInfo = self.diragent.getFileContentAsJson(host.get("hostinfo", ""))
             hostconfig = parsedInfo.get("Summary", {}).get("config", {})
@@ -307,7 +318,11 @@ class Topology:
                         hout["topo"][intf].update(self._lagInfo(workdata, switch, swintf, "remoteportchannel"))
                         hout["topo"][intf].update(self._downInfo(workdata, switch, swintf))
                         print(hout["topo"][intf])
-        wanLinks = self.getWANLinks(incr, workdata, set(out))
+            for intf in hostconfig.get("agent", {}).get("interfaces", []):
+                alias = hostconfig.get(intf, {}).get("isAlias")
+                if alias and intf not in hout["topo"]:
+                    hostAliases.append((hostname, intf, alias, getHostPortSpeed(netinfo, intf)))
+        wanLinks = self.getWANLinks(incr, workdata, set(out), hostAliases)
         lanLinks = self.getLANLinks(incr + len(wanLinks), workdata, out)
         out.update(wanLinks)
         out.update(lanLinks)
