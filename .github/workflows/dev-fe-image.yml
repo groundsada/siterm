@@ -7,19 +7,22 @@
 # against the monthly quota. That repo only runs the ~30s apply.
 name: dev fe image
 
+permissions:
+  contents: read
+
 on:
   push:
-    branches: ['**']
+    branches: ["**"]
     paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.github/workflows/**'
+      - "**.md"
+      - "LICENSE"
+      - ".github/workflows/**"
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Commit SHA, branch or tag to build'
+        description: "Branch or tag to build"
         required: false
-        default: ''
+        default: ""
 
 concurrency:
   group: dev-fe-image-${{ github.ref }}
@@ -29,7 +32,7 @@ env:
   IMAGE: ghcr.io/groundsada/siterm-fe
   # Base image tag, and the argument pre-install.sh reads. "dev" makes it stamp
   # a -dev version suffix; "latest" leaves the version alone.
-  RELEASE: latest
+  RELEASE: dev
   # Branch of the sense-*-collection ansible repos.
   GITBRANS: master
 
@@ -42,41 +45,49 @@ jobs:
     steps:
       - name: Resolve ref and tags
         id: vars
+        env:
+          INPUT_REF: ${{ github.event.inputs.ref }}
+          HEAD_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          REF="${{ github.event.inputs.ref }}"
+          REF="$INPUT_REF"
           if [ -z "$REF" ]; then
-            REF="${{ github.sha }}"
-            BRANCH="${{ github.ref_name }}"
+            REF="$HEAD_SHA"
+            BRANCH="$REF_NAME"
           else
             BRANCH="$REF"
           fi
           # Branch names may contain / and other characters a tag cannot hold.
           SLUG=$(echo "$BRANCH" | tr -c 'a-zA-Z0-9_.-' '-' | sed 's/-*$//' | cut -c1-100)
-          echo "ref=$REF" >> "$GITHUB_OUTPUT"
-          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
-          echo "sha=${REF:0:12}" >> "$GITHUB_OUTPUT"
+          {
+            echo "ref=$REF"
+            echo "branch=$BRANCH"
+            echo "slug=$SLUG"
+            echo "sha=$(echo "$REF" | tr -c 'a-zA-Z0-9' '-' | cut -c1-12)"
+          } >> "$GITHUB_OUTPUT"
 
       # Only the build context is needed. The Dockerfile clones siterm itself
       # from GitHub at build time, so this repo is never checked out.
       - name: Checkout siterm-startup
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: groundsada/siterm-startup
           ref: master
           path: siterm-startup
+          persist-credentials: false
 
       - name: Set up buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Log in to ghcr
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push FE image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: siterm-startup/fe/container-build-files
           file: siterm-startup/fe/container-build-files/Dockerfile
@@ -90,7 +101,7 @@ jobs:
             RELEASE=${{ env.RELEASE }}
             GITORG=groundsada
             GITREPO=siterm
-            GITBR=${{ steps.vars.outputs.ref }}
+            GITBR=${{ steps.vars.outputs.branch }}
             GITBRANS=${{ env.GITBRANS }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -113,14 +124,18 @@ jobs:
           echo "Dispatched deploy for ${IMAGE}:${TAG}"
 
       - name: Summary
+        env:
+          SHA_TAG: ${{ steps.vars.outputs.sha }}
+          SLUG_TAG: ${{ steps.vars.outputs.slug }}
+          BUILT_REF: ${{ steps.vars.outputs.ref }}
         run: |
           {
             echo "### FE image"
             echo ""
             echo '```'
-            echo "${IMAGE}:${{ steps.vars.outputs.sha }}"
-            echo "${IMAGE}:${{ steps.vars.outputs.slug }}"
+            echo "${IMAGE}:${SHA_TAG}"
+            echo "${IMAGE}:${SLUG_TAG}"
             echo '```'
             echo ""
-            echo "built from \`${{ steps.vars.outputs.ref }}\`"
+            echo "built from \`${BUILT_REF}\`"
           } >> "$GITHUB_STEP_SUMMARY"
