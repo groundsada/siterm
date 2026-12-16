@@ -23,20 +23,24 @@ from SiteFE.REST.dependencies import (
     checkSite,
     forbidExtraQueryParams,
 )
+from SiteRMLibs import ArchifyTopology
 from SiteRMLibs.ArchifyTopology import (
     ArchifyRenderError,
     ArchifyUnavailable,
-    activePath,
-    activePaths,
     buildDiagram,
     renderDiagramHTML,
-    summarizeServiceStates,
 )
 from SiteRMLibs.MainUtilities import (
     evaldict,
     getFileContentAsJson,
     getstartupconfig,
     getUTCnow,
+)
+from SiteRMLibs.TopologyGraph import (
+    activePath,
+    activePaths,
+    buildGraph,
+    summarizeServiceStates,
 )
 
 router = APIRouter()
@@ -238,10 +242,10 @@ async def getarchify(
     checkSite(deps, sitename)
     filters = {"switch": switch, "server": server}
     if path:
-        filters["path"] = activePath(loadActiveDeltas(deps), path)
+        filters["path"] = ArchifyTopology.activePath(loadActiveDeltas(deps), path)
         if filters["path"] is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Active connection '{path}' not found for site '{sitename}'")
-    health = summarizeServiceStates(deps["dbI"].get("servicestates"), getUTCnow())
+    health = ArchifyTopology.summarizeServiceStates(deps["dbI"].get("servicestates"), getUTCnow())
     diagram = buildDiagram(loadTopology(deps, sitename), sitename, filters, health, cards=view == "full")
     if not diagram["ir"]["components"]:
         raise HTTPException(
@@ -255,6 +259,65 @@ async def getarchify(
     except ArchifyRenderError as ex:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Archify failed to render topology: {ex}") from ex
     return HTMLResponse(content=html, headers=ARCHIFY_HEADERS)
+
+
+# =========================================================
+# /api/{sitename}/topo/graph
+# =========================================================
+
+
+@router.get(
+    "/{sitename}/topo/graph",
+    summary="Get Topology graph",
+    description=(
+        "Returns the site topology as the {name, subtitle, status, nodes, edges} graph the web UI's topology viewer draws. "
+        "Optional repeated `switch` and `server` query parameters limit the graph to those devices; WAN peers follow their switches. "
+        "`path` limits it to one active L2 connection."
+    ),
+    tags=["Topology"],
+    responses={
+        200: {"description": "Topology graph", "content": {"application/json": {"example": {"name": "Site topology", "subtitle": "", "status": "OK", "nodes": [], "edges": []}}}},
+        404: {
+            "description": "Topology file not found or no devices match the filters",
+            "content": {"application/json": {"example": {"detail": "Topology file not found for site"}}},
+        },
+        **DEFAULT_RESPONSES,
+    },
+)
+async def getgraph(
+    request: Request,
+    sitename: str = Path(
+        ...,
+        description="The site name whose topology is requested.",
+        examples=[startupConfig.get("SITENAME", "default")],
+    ),
+    switch: Optional[List[str]] = Query(None, description="Only include these switches (repeatable)."),
+    server: Optional[List[str]] = Query(None, description="Only include these servers (repeatable)."),
+    path: Optional[str] = Query(None, max_length=1024, description="Only show the devices and links of this active L2 connection id."),
+    deps=Depends(apiReadDeps),
+    _forbid=Depends(forbidExtraQueryParams("switch", "server", "path")),
+):
+    """
+    Get the topology graph for the web UI's topology viewer.
+
+    - **sitename**: The site name whose topology is requested.
+    - **switch** / **server**: Optional device filters.
+    - **path**: Optional active L2 connection id.
+    """
+    checkSite(deps, sitename)
+    filters = {"switch": switch, "server": server}
+    if path:
+        filters["path"] = activePath(loadActiveDeltas(deps), path)
+        if filters["path"] is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Active connection '{path}' not found for site '{sitename}'")
+    health = summarizeServiceStates(deps["dbI"].get("servicestates"), getUTCnow())
+    graph = buildGraph(loadTopology(deps, sitename), sitename, filters, health)
+    if not graph["nodes"]:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No topology devices match the selected filters for site '{sitename}'",
+        )
+    return APIResponse.genResponse(request, graph, headers={"Cache-Control": "no-store"})
 
 
 # =========================================================

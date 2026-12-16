@@ -8,19 +8,22 @@
 # does, and two dispatches for one push would race on the same namespace.
 name: dev agent image
 
+permissions:
+  contents: read
+
 on:
   push:
-    branches: ['**']
+    branches: ["**"]
     paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.github/workflows/**'
+      - "**.md"
+      - "LICENSE"
+      - ".github/workflows/**"
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Commit SHA, branch or tag to build'
+        description: "Branch or tag to build"
         required: false
-        default: ''
+        default: ""
 
 concurrency:
   group: dev-agent-image-${{ github.ref }}
@@ -28,7 +31,7 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/groundsada/siterm-agent
-  RELEASE: latest
+  RELEASE: dev
 
 jobs:
   build:
@@ -58,14 +61,15 @@ jobs:
           SLUG=$(echo "$BRANCH" | tr -c 'a-zA-Z0-9_.-' '-' | sed 's/-*$//' | cut -c1-100)
           {
             echo "ref=$REF"
+            echo "branch=$BRANCH"
             echo "slug=$SLUG"
-            echo "sha=${REF:0:12}"
+            echo "sha=$(echo "$REF" | tr -c 'a-zA-Z0-9' '-' | cut -c1-12)"
           } >> "$GITHUB_OUTPUT"
 
       # Only the build context is needed. The Dockerfile clones siterm itself
       # from GitHub at build time, so this repo is never checked out.
       - name: Checkout siterm-startup
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: groundsada/siterm-startup
           ref: master
@@ -74,10 +78,10 @@ jobs:
           persist-credentials: false
 
       - name: Set up buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Log in to ghcr
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -85,7 +89,7 @@ jobs:
 
       # el10 matches the tag the agent helm chart resolves to by default.
       - name: Build and push agent image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: siterm-startup/agent/container-build-files
           file: siterm-startup/agent/container-build-files/Dockerfile-el10
@@ -99,7 +103,7 @@ jobs:
             RELEASE=${{ env.RELEASE }}
             GITORG=groundsada
             GITREPO=siterm
-            GITBR=${{ steps.vars.outputs.ref }}
+            GITBR=${{ steps.vars.outputs.branch }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
