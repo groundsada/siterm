@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 200
+target-version = "py39"
+
+[tool.codespell]
+# The viewer bundle and the font files are generated or binary.
+skip = "src/html/assets/js/topology.bundle.js,src/html/assets/fonts/*,src/topology-ui/node_modules/*"

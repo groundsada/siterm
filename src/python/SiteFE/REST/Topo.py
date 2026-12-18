@@ -40,6 +40,7 @@ router = APIRouter()
 
 startupConfig = getstartupconfig()
 
+
 def loadTopology(deps, sitename):
     """Load topology.json for the site or raise 404."""
     topodir = os.path.join(deps["config"].get(sitename, "privatedir"), "Topology")
@@ -245,7 +246,7 @@ def viewerHtml(diagram):
     payload = json.dumps(diagram).replace("<", "\\u003c").replace(">", "\\u003e")
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
-        f'<title>{json.dumps(diagram["title"])[1:-1].replace("<", "&lt;").replace(">", "&gt;")}</title>'
+        f"<title>{json.dumps(diagram['title'])[1:-1].replace('<', '&lt;').replace('>', '&gt;')}</title>"
         '<link rel="stylesheet" href="/assets/js/topology.bundle.css">'
         "</head><body>"
         '<div id="topo" class="topo-view"></div>'

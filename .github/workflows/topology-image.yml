@@ -63,5 +63,5 @@ jobs:
 
       - name: Report the image
         run: |
-          echo "${{ env.IMAGE }}:${{ env.TAG }}" >> "$GITHUB_STEP_SUMMARY"
-          docker buildx imagetools inspect "${{ env.IMAGE }}:${{ env.TAG }}"
+          echo "${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
+          docker buildx imagetools inspect "${IMAGE}:${TAG}"

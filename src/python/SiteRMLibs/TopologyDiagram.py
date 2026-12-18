@@ -66,6 +66,7 @@ WAN_DOT = "#d97706"
 SPEED_CARD = "Link speed"
 HEALTH_CARD = "Node health"
 
+
 def _textUnits(text):
     """Approximate text units: wide (CJK) characters count twice."""
     return sum(2 if unicodedata.east_asian_width(char) in ("W", "F") else 1 for char in str(text))
@@ -462,9 +463,7 @@ def _edgeDrawing(route, bundles, offsets, path):
             points.append(offsetPolyline(route["centreline"], next(members)))
             cls, _, width = DOWN_LINK if link["down"] else speedClass(link["speed"])
             colour, dash = linkStyle(cls)
-            lines.append(
-                {"d": svgPath(points[-1]), "points": points[-1], "color": colour, "width": width, "dash": dash, "title": _linkText(link), "off": path is not None and not _onPath(link, path)}
-            )
+            lines.append({"d": svgPath(points[-1]), "points": points[-1], "color": colour, "width": width, "dash": dash, "title": _linkText(link), "off": path is not None and not _onPath(link, path)})
         lags = [bundle[0]["ends"][dev]["lag"] for dev in (route["upper"], route["lower"])]
         if any(lags):
             rings.extend(_rings(points, lags, bundle))
