@@ -1,0 +1,8 @@
+{
+  "sw0": {
+    "DeviceInfo": { "type": "switch" },
+    "topo": {
+      "Ethernet1": { "device": "lan-sw0", "port": "Ethernet1", "bandwidth": 0 }
+    }
+  }
+}

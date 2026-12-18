@@ -1,0 +1,33 @@
+{
+  "sw0": {
+    "DeviceInfo": { "type": "switch" },
+    "topo": {
+      "Ethernet1": { "device": "host0", "port": "eth0", "bandwidth": 25000 },
+      "Ethernet9": {
+        "device": "wan0",
+        "port": { "isAlias": "urn:ogf:network:peer:2020:sw9:Eth1" },
+        "localport": "Ethernet9",
+        "bandwidth": 400000,
+        "members": { "Ethernet9": 400000, "Ethernet10": 400000 },
+        "membersdown": ["Ethernet10"]
+      }
+    }
+  },
+  "host0": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet1", "bandwidth": 25000 }
+    }
+  },
+  "wan0": {
+    "DeviceInfo": { "type": "cloud" },
+    "topo": {
+      "Eth1": {
+        "device": "sw0",
+        "port": { "isAlias": "urn:ogf:network:peer:2020:sw9:Eth1" },
+        "localport": "Ethernet9",
+        "bandwidth": 400000
+      }
+    }
+  }
+}

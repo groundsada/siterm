@@ -1,0 +1,96 @@
+{
+  "fixture": "synthetic/long-names.json",
+  "sitename": "long-names",
+  "filters": {
+    "path": {
+      "id": "test-path",
+      "state": "activated",
+      "aliases": [],
+      "hops": {
+        "sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy": {
+          "ethernet1": {
+            "port": "Ethernet1",
+            "vlan": 42,
+            "state": ""
+          }
+        },
+        "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu": {
+          "eth0": {
+            "port": "eth0",
+            "vlan": 42,
+            "state": ""
+          }
+        }
+      }
+    }
+  },
+  "health": null,
+  "cards": true,
+  "golden": {
+    "subtitle": "1 switch, 1 server, 0 WAN peers; path VLAN 42 (activated)",
+    "nodes": {
+      "sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy": {
+        "pos": [60, 100],
+        "size": [588, 60],
+        "sublabel": "1 link"
+      },
+      "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu": {
+        "pos": [60, 310],
+        "size": [588, 60],
+        "sublabel": "1 link"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 354 160 L 354 310",
+            "cls": "s25g",
+            "width": 1.6,
+            "title": "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 <-> sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 (25G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
+    ],
+    "marks": [],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "cyan",
+        "title": "Path",
+        "items": [
+          "Connection: test-path",
+          "State: activated",
+          "VLANs: 42",
+          "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 vlan 42",
+          "sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 vlan 42"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": [
+          "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 <-> sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 (25G)"
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build Archify architecture diagrams from SiteFE topology.json and render them with the Archify CLI.
+Build topology diagrams (nodes, routed links, health, cards) from SiteFE topology.json as JSON for the React Flow viewer.
 
 Authors:
   Justas Balcas jbalcas (at) es (dot) net
@@ -8,42 +8,20 @@ Authors:
 Date: 2026/10/30
 """
 
-import hashlib
-import html
-import json
 import math
-import os
 import re
-import subprocess
-import tempfile
-import threading
 import unicodedata
-from collections import Counter, OrderedDict
+from collections import Counter
 
-from SiteRMLibs.ArchifyLayout import NODE_H, layoutDiagram, offsetPolyline, svgPath
 from SiteRMLibs.DefaultParams import SERVICE_DEAD_TIMEOUT
+from SiteRMLibs.TopologyLayout import NODE_H, layoutDiagram, offsetPolyline, svgPath
 
-ARCHIFY_CLI = os.environ.get("SITERM_ARCHIFY_CLI", "/opt/archify/archify/bin/archify.mjs")
-NODE_BIN = os.environ.get("SITERM_NODE_BIN", "node")
-RENDER_TIMEOUT = 120
-CACHE_SIZE = 16
 MAX_CARD_ITEMS = 200
 MIN_NODE_W = 140
 
-# Tier order is top to bottom on the canvas; each SiteRM device type maps to an Archify component type.
+# Tier order is top to bottom on the canvas; the tier is the node type the viewer styles by.
 # "site" is a whole SiteRM site drawn as one node (multi-site views built outside SiteFE); a site's own topology.json never has one.
 TIERS = ("cloud", "site", "switch", "server", "lan")
-COMPONENT_TYPES = {"cloud": "cloud", "site": "frontend", "switch": "messagebus", "server": "backend", "lan": "external"}
-LEGEND = {
-    "mode": "auto",
-    "entries": {
-        "cloud": {"label": "WAN peer"},
-        "frontend": {"label": "Site"},
-        "messagebus": {"label": "Switch"},
-        "backend": {"label": "Server"},
-        "external": {"label": "LAN"},
-    },
-}
 # Devices that exist only through a switch's configured ports: WAN peers (isAlias) and the per-switch LAN node (ports without a peer).
 PORT_PEERS = ("cloud", "lan")
 
@@ -51,7 +29,7 @@ PORT_PEERS = ("cloud", "lan")
 MEMBER_GAP = 4
 LINK_GAP = 9
 RING_DIST = 8
-# Speed classes, slowest first: (css class, upper bound in Mb/s, legend label, stroke width). Width grows with speed so colour is never the only cue.
+# Speed classes, slowest first: (link class, upper bound in Mb/s, legend label, stroke width). Width grows with speed so colour is never the only cue.
 SPEED_CLASSES = (
     ("s10g", 10000, "<=10G", 1.3),
     ("s25g", 25000, "25G", 1.6),
@@ -64,46 +42,38 @@ SPEED_CLASSES = (
 UNKNOWN_SPEED = ("sunknown", "unknown", 1.3)
 # Overrides the speed class: some vendors keep reporting the configured speed on a down port. Drawn dotted so colour is not the only cue.
 DOWN_LINK = ("sdown", "down", 1.8)
-# Categorical slots 1-7 in fixed order (light, dark); validated for CVD separation on Archify's light and dark canvases.
+# Categorical slots 1-7 in fixed order, validated for colour-vision-deficiency separation.
 SPEED_COLOURS = {
-    "s10g": ("#2a78d6", "#3987e5"),
-    "s25g": ("#eb6834", "#d95926"),
-    "s50g": ("#1baf7a", "#199e70"),
-    "s100g": ("#eda100", "#c98500"),
-    "s200g": ("#e87ba4", "#d55181"),
-    "s400g": ("#008300", "#008300"),
-    "s800g": ("#6250d6", "#9085e9"),
+    "s10g": "#2a78d6",
+    "s25g": "#eb6834",
+    "s50g": "#1baf7a",
+    "s100g": "#eda100",
+    "s200g": "#e87ba4",
+    "s400g": "#008300",
+    "s800g": "#6250d6",
 }
 # Service states by severity; anything else a service reports counts as UNKNOWN. FE services report as host "default".
 STATES = ("OK", "UNKNOWN", "WARNING", "FAILED")
 STATE_ALIASES = {"KEYBOARDINTERRUPT": "FAILED"}
 STATE_COLOURS = {"OK": "#0ca30c", "UNKNOWN": "#898781", "WARNING": "#fab219", "FAILED": "#d03b3b"}
-STATE_DOTS = {"OK": "emerald", "UNKNOWN": "slate", "WARNING": "amber", "FAILED": "rose"}
 STATE_LEGEND = {"OK": "OK", "UNKNOWN": "UNKNOWN (no recent report)", "WARNING": "WARNING", "FAILED": "FAILED"}
 FRONTEND_HOST = "default"
 NO_EXCEPTION = "No Exception provided by service"
+DOT_COLOURS = {"OK": "#059669", "UNKNOWN": "#94a3b8", "WARNING": "#d97706", "FAILED": "#e11d48"}
+PATH_DOT = "#0891b2"
+NEUTRAL_DOT = "#94a3b8"
+WAN_DOT = "#d97706"
 SPEED_CARD = "Link speed"
 HEALTH_CARD = "Node health"
 
-_CACHE = OrderedDict()
-_CACHE_LOCK = threading.Lock()
-
-
-class ArchifyUnavailable(Exception):
-    """Archify CLI or Node.js runtime is not installed."""
-
-
-class ArchifyRenderError(Exception):
-    """Archify rejected the diagram or failed to render it."""
-
 
 def _textUnits(text):
-    """Approximate Archify text units: wide (CJK) characters count twice."""
+    """Approximate text units: wide (CJK) characters count twice."""
     return sum(2 if unicodedata.east_asian_width(char) in ("W", "F") else 1 for char in str(text))
 
 
 def _labelWidth(labels, sublabels):
-    """Return a component width that fits every label at 11px and every sublabel at 6px (Archify validator limits)."""
+    """Return a node width that fits every label at 11px and every sublabel at 6px."""
     width = MIN_NODE_W
     for label in labels:
         width = max(width, math.ceil(_textUnits(label) * 6.6) + 40)
@@ -157,8 +127,17 @@ def _remoteAlias(entry):
     return str(_field(entry, "DeviceInfo").get("name", ""))
 
 
+def linkStyle(cls):
+    """Return (colour, dash array) of a link class; colour is never the only cue: unknown and down links are dashed and dotted."""
+    if cls == DOWN_LINK[0]:
+        return STATE_COLOURS["FAILED"], "1 5"
+    if cls == UNKNOWN_SPEED[0]:
+        return STATE_COLOURS["UNKNOWN"], "4 3"
+    return SPEED_COLOURS[cls], ""
+
+
 def speedClass(speed):
-    """Return (css class, legend label, stroke width) for a link speed in Mb/s."""
+    """Return (link class, legend label, stroke width) for a link speed in Mb/s."""
     if speed <= 0:
         return UNKNOWN_SPEED
     for cls, bound, label, width in SPEED_CLASSES:
@@ -483,32 +462,32 @@ def _edgeDrawing(route, bundles, offsets, path):
         for link in bundle:
             points.append(offsetPolyline(route["centreline"], next(members)))
             cls, _, width = DOWN_LINK if link["down"] else speedClass(link["speed"])
-            lines.append({"d": svgPath(points[-1]), "cls": cls, "width": width, "title": _linkText(link), "off": path is not None and not _onPath(link, path)})
+            colour, dash = linkStyle(cls)
+            lines.append({"d": svgPath(points[-1]), "points": points[-1], "color": colour, "width": width, "dash": dash, "title": _linkText(link), "off": path is not None and not _onPath(link, path)})
         lags = [bundle[0]["ends"][dev]["lag"] for dev in (route["upper"], route["lower"])]
         if any(lags):
             rings.extend(_rings(points, lags, bundle))
     return {"lines": lines, "rings": rings}
 
 
-def _components(tiers, layout, sublabels):
-    """Return ({name: id}, Archify components) placed by the layout."""
+def _nodes(tiers, layout, sublabels):
+    """Return ({name: id}, nodes) placed by the layout."""
     ids = {}
-    components = []
+    nodes = []
     for tier in TIERS:
         for idx, name in enumerate(tiers[tier]):
             ids[name] = f"{tier}{idx}"
-            comp = {"id": ids[name], "type": COMPONENT_TYPES[tier], "label": name, "sublabel": sublabels[name], "pos": layout["nodes"][name], "size": [layout["width"], NODE_H]}
-            components.append(comp)
-    return ids, components
+            comp = {"id": ids[name], "type": tier, "label": name, "sublabel": sublabels[name], "pos": layout["nodes"][name], "size": [layout["width"], NODE_H]}
+            nodes.append(comp)
+    return ids, nodes
 
 
 def _healthMarks(ids, layout, states):
-    """Return status marks for the node overlay: component id, state, box and tooltip."""
+    """Return one status mark per device: node id, state, colour and tooltip."""
     marks = []
     for name, (state, issues) in sorted(states.items()):
-        posX, posY = layout["nodes"][name]
         title = "; ".join(issues) if issues else f"{name}: {state}"
-        marks.append({"id": ids[name], "state": state, "x": posX + layout["width"] - 10, "y": posY + 10, "title": title})
+        marks.append({"id": ids[name], "state": state, "color": STATE_COLOURS[state], "title": title})
     return marks
 
 
@@ -516,11 +495,11 @@ def _healthCards(states, health):
     """Return the frontend services and device issues cards."""
     frontend = health["frontend"]
     items = [f"{entry['service']}: {entry['state']}" + (f" - {entry['detail']}" if entry["detail"] else "") for entry in frontend]
-    cards = [{"dot": STATE_DOTS[_worst(entry["state"] for entry in frontend)], "title": "Frontend services", "items": items or ["no frontend service reports"]}]
+    cards = [{"dot": DOT_COLOURS[_worst(entry["state"] for entry in frontend)], "title": "Frontend services", "items": items or ["no frontend service reports"]}]
     issues = sorted(issue for _, deviceIssues in states.values() for issue in deviceIssues)
     if issues:
         worst = _worst(state for state, deviceIssues in states.values() if deviceIssues)
-        cards.append({"dot": STATE_DOTS[worst], "title": "Device issues", "items": _capItems(issues)})
+        cards.append({"dot": DOT_COLOURS[worst], "title": "Device issues", "items": _capItems(issues)})
     return cards
 
 
@@ -530,24 +509,26 @@ def _pathCard(path):
     for device, ports in sorted(path["hops"].items()):
         for hop in sorted(ports.values(), key=lambda hop: _natural(hop["port"])):
             items.append(f"{device}:{hop['port']} vlan {hop['vlan'] if hop['vlan'] is not None else '-'} {hop['state']}".rstrip())
-    return {"dot": "cyan", "title": "Path", "items": _capItems(items)}
+    return {"dot": PATH_DOT, "title": "Path", "items": _capItems(items)}
 
 
 def _cards(topology, tiers, pairs, extras):
     """Return legend cards, the extra (health, path) cards, then every physical link and WAN peer alias."""
-    speedItems = [label for _, _, label, _ in SPEED_CLASSES] + [UNKNOWN_SPEED[1], DOWN_LINK[1], "port-channel (ring)"]
-    cards = [{"dot": "slate", "title": SPEED_CARD, "items": speedItems}]
+    speedItems = [{"text": label, "color": linkStyle(cls)[0], "dash": linkStyle(cls)[1], "width": width} for cls, _, label, width in SPEED_CLASSES]
+    speedItems += [{"text": style[1], "color": linkStyle(style[0])[0], "dash": linkStyle(style[0])[1], "width": style[2]} for style in (UNKNOWN_SPEED, DOWN_LINK)]
+    speedItems.append({"text": "port-channel (ring)", "ring": True})
+    cards = [{"dot": NEUTRAL_DOT, "title": SPEED_CARD, "items": speedItems}]
     if extras["health"]:
-        cards.append({"dot": "slate", "title": HEALTH_CARD, "items": [STATE_LEGEND[state] for state in STATES]})
+        cards.append({"dot": NEUTRAL_DOT, "title": HEALTH_CARD, "items": [{"text": STATE_LEGEND[state], "color": STATE_COLOURS[state], "dot": True} for state in STATES]})
     if extras["path"] is not None:
         cards.append(_pathCard(extras["path"]))
     cards.extend(extras["health"])
     linkItems = sorted((_linkText(link) for links in pairs.values() for link in links), key=_natural)
     if linkItems:
-        cards.append({"dot": "slate", "title": "Links", "items": _capItems(linkItems)})
+        cards.append({"dot": NEUTRAL_DOT, "title": "Links", "items": _capItems(linkItems)})
     wanItems = [f"{name}: {_remoteAlias(topology[name])}" for name in tiers["cloud"]]
     if wanItems:
-        cards.append({"dot": "amber", "title": "WAN peers", "items": _capItems(wanItems)})
+        cards.append({"dot": WAN_DOT, "title": "WAN peers", "items": _capItems(wanItems)})
     return cards
 
 
@@ -573,13 +554,11 @@ def _layoutPairs(tiers, pairs, sublabels):
 
 
 def _connections(ids, drawing, path):
-    """Return (logical Archify connections, {connection id: SiteRM drawing}) for every routed device pair."""
-    connections = []
-    edges = {}
+    """Return one edge per routed device pair: its two node ids plus the drawn lines and port-channel rings."""
+    edges = []
     for idx, route in enumerate(drawing["layout"]["routes"]):
-        connections.append({"id": f"e{idx}", "from": ids[route["upper"]], "to": ids[route["lower"]], **route["logical"]})
-        edges[f"e{idx}"] = _edgeDrawing(route, drawing["bundles"][idx], drawing["offsets"][idx], path)
-    return connections, edges
+        edges.append({"id": f"e{idx}", "source": ids[route["upper"]], "target": ids[route["lower"]], **_edgeDrawing(route, drawing["bundles"][idx], drawing["offsets"][idx], path)})
+    return edges
 
 
 def _siteModel(topology, filters, health):
@@ -591,7 +570,7 @@ def _siteModel(topology, filters, health):
 
 
 def buildDiagram(topology, sitename, filters=None, health=None, cards=True):
-    """Build {"ir": Archify IR, "edges": SiteRM link drawings, "marks": health marks} from topology.json content.
+    """Build {"title", "subtitle", "nodes", "edges", "marks", "cards"} from topology.json content.
 
     filters may hold "switch"/"server" name lists and a "path" from activePath; health comes from summarizeServiceStates.
     cards=False leaves out the legend, health, path and link cards (graph only, for embedding).
@@ -600,142 +579,16 @@ def buildDiagram(topology, sitename, filters=None, health=None, cards=True):
     filters = filters or {}
     model = _siteModel(topology, filters, health)
     drawing = _layoutPairs(model["tiers"], model["pairs"], model["sublabels"])
-    ids, components = _components(model["tiers"], drawing["layout"], model["sublabels"])
-    connections, edges = _connections(ids, drawing, filters.get("path"))
-    archIR = {
-        "schema_version": 1,
-        "diagram_type": "architecture",
-        "meta": {"title": f"{sitename} topology", "subtitle": _subtitle(model["tiers"], health, filters.get("path")), "output": "topology.html", "legend": LEGEND},
-        "components": components,
+    ids, nodes = _nodes(model["tiers"], drawing["layout"], model["sublabels"])
+    diagram = {
+        "title": f"{sitename} topology",
+        "subtitle": _subtitle(model["tiers"], health, filters.get("path")),
+        "nodes": nodes,
+        "edges": _connections(ids, drawing, filters.get("path")),
+        "marks": _healthMarks(ids, drawing["layout"], model["states"]),
+        "cards": [],
     }
-    if connections:
-        archIR["connections"] = connections
     if cards:
         extras = {"health": _healthCards(model["states"], health) if health is not None else [], "path": filters.get("path")}
-        archIR["cards"] = _cards(topology, model["tiers"], model["pairs"], extras)
-    return {"ir": archIR, "edges": edges, "marks": _healthMarks(ids, drawing["layout"], model["states"])}
-
-
-def _styles(diagram):
-    """Return the CSS for link speeds, port-channel rings, off-path links, health marks and legend swatches."""
-    dark = " ".join(f"--st-{cls}: {colours[1]};" for cls, colours in SPEED_COLOURS.items())
-    light = " ".join(f"--st-{cls}: {colours[0]};" for cls, colours in SPEED_COLOURS.items())
-    rules = [
-        f":root, html[data-theme='dark'] {{ {dark} }}",
-        f"html[data-theme='light'] {{ {light} }}",
-        "svg .st-link { fill: none; stroke-linecap: round; stroke-linejoin: round; }",
-        "svg .st-sunknown { stroke: var(--text-dim); stroke-dasharray: 4 3; }",
-        f"svg .st-{DOWN_LINK[0]} {{ stroke: {STATE_COLOURS['FAILED']}; stroke-dasharray: 1 5; }}",
-        "svg .st-off { opacity: 0.22; }",
-        "svg .st-lag { fill: var(--mask); stroke: var(--text-muted); stroke-width: 1; }",
-        "svg .st-dot { stroke: var(--mask); stroke-width: 1.5; pointer-events: none; }",
-        ".card li.st-legend { display: flex; align-items: center; gap: 0.5rem; padding-left: 0; }",
-        ".card li.st-legend::before { display: none; }",
-        ".st-swatch { flex: none; width: 24px; height: 0; border-top-style: solid; }",
-        ".st-swatch.st-sunknown { border-top-style: dashed; border-color: var(--text-dim); }",
-        f".st-swatch.st-{DOWN_LINK[0]} {{ border-top-style: dotted; border-color: {STATE_COLOURS['FAILED']}; border-top-width: {DOWN_LINK[2]}px; }}",
-        ".st-ring { flex: none; width: 14px; height: 7px; border: 1px solid var(--text-muted); border-radius: 50%; }",
-        ".st-state { flex: none; width: 9px; height: 9px; border-radius: 50%; }",
-    ]
-    for cls, _, _, width in SPEED_CLASSES:
-        rules.append(f"svg .st-{cls} {{ stroke: var(--st-{cls}); }} .st-swatch.st-{cls} {{ border-color: var(--st-{cls}); border-top-width: {width}px; }}")
-    rules.append(f".st-swatch.st-sunknown {{ border-top-width: {UNKNOWN_SPEED[2]}px; }}")
-    for state, colour in STATE_COLOURS.items():
-        nodes = sorted({mark["id"] for mark in diagram["marks"] if mark["state"] == state})
-        rules.append(f".st-state-{state}, svg .st-dot-{state} {{ background: {colour}; fill: {colour}; }}")
-        if nodes:
-            rules.append(", ".join(f"#node-{node} > rect:not(.c-mask)" for node in nodes) + f" {{ stroke: {colour}; stroke-width: 2.5px; }}")
-    return '<style id="siterm-archify">\n' + "\n".join(rules) + "\n</style>\n"
-
-
-def _edgeMarkup(match, edges):
-    """Replace one Archify edge with the SiteRM drawing for that device pair, keeping the attributes the viewer uses for focus."""
-    attrs = " ".join(f'{key}="{val}"' for key, val in re.findall(r'(data-edge-(?:from|to|key|id))="([^"]*)"', match.group(0)))
-    edge = edges[match.group(1)]
-    parts = [f'<g data-siterm-link="{match.group(1)}">']
-    for line in edge["lines"]:
-        cls = f"st-link st-{line['cls']}" + (" st-off" if line["off"] else "")
-        parts.append(f'<path {attrs} d="{line["d"]}" class="{cls}" stroke-width="{line["width"]}"><title>{html.escape(line["title"])}</title></path>')
-    for ring in edge["rings"]:
-        geometry = " ".join(f'{key}="{round(ring[key], 1):g}"' for key in ("cx", "cy", "rx", "ry"))
-        parts.append(f'<ellipse {attrs} class="st-lag" {geometry}><title>{html.escape(ring["title"])}</title></ellipse>')
-    parts.append("</g>")
-    return "".join(parts)
-
-
-def _legendList(title):
-    """Return the swatch list that replaces the plain items of a legend card."""
-    if title == SPEED_CARD:
-        rows = [(f'<span class="st-swatch st-{cls}"></span>', label) for cls, _, label, _ in SPEED_CLASSES]
-        rows += [(f'<span class="st-swatch st-{style[0]}"></span>', style[1]) for style in (UNKNOWN_SPEED, DOWN_LINK)]
-        rows.append(('<span class="st-ring"></span>', "port-channel members"))
-    else:
-        rows = [(f'<span class="st-state st-state-{state}"></span>', STATE_LEGEND[state]) for state in STATES]
-    return "<ul>" + "".join(f'<li class="st-legend">{swatch}{html.escape(label)}</li>' for swatch, label in rows) + "</ul>"
-
-
-def _decorate(page, diagram):
-    """Draw SiteRM links over Archify's logical edges and add styles, health marks and legend swatches.
-
-    Archify validates and lays out one logical edge per device pair; anything not found in its output keeps Archify's own drawing.
-    """
-    edges = diagram["edges"]
-    page = re.sub(
-        r'<path data-edge-from="[^"]*" data-edge-to="[^"]*"[^>]*?\sdata-edge-id="(e\d+)"[^>]*/>', lambda match: _edgeMarkup(match, edges) if match.group(1) in edges else match.group(0), page
-    )
-    for title in (SPEED_CARD, HEALTH_CARD):
-        page = re.sub(rf"(<h3>{re.escape(title)}</h3>\s*</div>\s*)<ul>.*?</ul>", lambda match, title=title: match.group(1) + _legendList(title), page, count=1, flags=re.DOTALL)
-    marks = "".join(f'<circle class="st-dot st-dot-{mark["state"]}" cx="{mark["x"]:g}" cy="{mark["y"]:g}" r="4"><title>{html.escape(mark["title"])}</title></circle>' for mark in diagram["marks"])
-    svgStart = page.find("<svg viewBox")
-    svgEnd = page.find("</svg>", svgStart) if svgStart >= 0 else -1
-    if marks and svgEnd >= 0:
-        page = f'{page[:svgEnd]}<g data-siterm-health="">{marks}</g>{page[svgEnd:]}'
-    return page.replace("</head>", _styles(diagram) + "</head>", 1)
-
-
-def _renderUncached(ir, timeout):
-    """Run the Archify CLI on the IR in a private temp dir and return the generated HTML."""
-    if not os.path.isfile(ARCHIFY_CLI):
-        raise ArchifyUnavailable(f"Archify CLI not found at {ARCHIFY_CLI}")
-    with tempfile.TemporaryDirectory(prefix="siterm-archify-") as workdir:
-        inPath = os.path.join(workdir, "topology.architecture.json")
-        outPath = os.path.join(workdir, "topology.html")
-        with open(inPath, "w", encoding="utf-8") as fd:
-            json.dump(ir, fd)
-        # Clean env: Archify reads ARCHIFY_* variables (quality profile, repo root) that must not leak in from the service.
-        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": workdir, "NO_COLOR": "1"}
-        try:
-            proc = subprocess.run(
-                [NODE_BIN, ARCHIFY_CLI, "render", "architecture", inPath, outPath],
-                cwd=workdir,
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                check=False,
-            )
-        except FileNotFoundError as ex:
-            raise ArchifyUnavailable(f"Node.js runtime '{NODE_BIN}' not found") from ex
-        except subprocess.TimeoutExpired as ex:
-            raise ArchifyRenderError(f"Archify render timed out after {timeout}s") from ex
-        if proc.returncode != 0 or not os.path.isfile(outPath):
-            output = (proc.stderr or proc.stdout or "").strip().replace(workdir, ".")
-            raise ArchifyRenderError(output[-2000:] or f"Archify exited with code {proc.returncode}")
-        with open(outPath, "r", encoding="utf-8") as fd:
-            return fd.read()
-
-
-def renderDiagramHTML(diagram, timeout=RENDER_TIMEOUT):
-    """Return the Archify HTML for a buildDiagram result, reusing a small in-process cache keyed by the diagram content."""
-    key = hashlib.sha256(json.dumps(diagram, sort_keys=True).encode("utf-8")).hexdigest()
-    with _CACHE_LOCK:
-        if key in _CACHE:
-            _CACHE.move_to_end(key)
-            return _CACHE[key]
-    page = _decorate(_renderUncached(diagram["ir"], timeout), diagram)
-    with _CACHE_LOCK:
-        _CACHE[key] = page
-        _CACHE.move_to_end(key)
-        while len(_CACHE) > CACHE_SIZE:
-            _CACHE.popitem(last=False)
-    return page
+        diagram["cards"] = _cards(topology, model["tiers"], model["pairs"], extras)
+    return diagram

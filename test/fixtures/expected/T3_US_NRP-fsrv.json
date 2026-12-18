@@ -1,0 +1,141 @@
+{
+  "fixture": "topologies/T3_US_NRP.json",
+  "sitename": "T3_US_NRP",
+  "filters": {
+    "switch": [],
+    "server": ["fiona.its.hawaii.edu"]
+  },
+  "health": null,
+  "cards": true,
+  "golden": {
+    "subtitle": "2 switches, 1 server, 2 WAN peers",
+    "nodes": {
+      "wan8": {
+        "pos": [60, 100],
+        "size": [172, 60],
+        "sublabel": "prism-core:k8s-igrok-01"
+      },
+      "wan9": {
+        "pos": [292, 100],
+        "size": [172, 60],
+        "sublabel": "prism-core:k8s-igrok-02"
+      },
+      "s0": {
+        "pos": [60, 310],
+        "size": [172, 60],
+        "sublabel": "2 links"
+      },
+      "s1": {
+        "pos": [292, 310],
+        "size": [172, 60],
+        "sublabel": "2 links"
+      },
+      "fiona.its.hawaii.edu": {
+        "pos": [60, 520],
+        "size": [172, 60],
+        "sublabel": "no links"
+      },
+      "lan-s0": {
+        "pos": [60, 730],
+        "size": [172, 60],
+        "sublabel": "1 link"
+      },
+      "lan-s1": {
+        "pos": [292, 730],
+        "size": [172, 60],
+        "sublabel": "1 link"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 146 370 L 146 436 Q 146 442 152 442 L 253 442 Q 259 442 259 448 L 259 652 Q 259 658 253 658 L 152 658 Q 146 658 146 664 L 146 730",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "lan-s0 <-> s0:1_2 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e1",
+        "lines": [
+          {
+            "d": "M 378 370 L 378 442 Q 378 448 372 448 L 271 448 Q 265 448 265 454 L 265 646 Q 265 652 271 652 L 372 652 Q 378 652 378 658 L 378 730",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "lan-s1 <-> s1:1_2 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e2",
+        "lines": [
+          {
+            "d": "M 146 160 L 146 310",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "s0:1_1 <-> wan8:k8s-igrok-01 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e3",
+        "lines": [
+          {
+            "d": "M 378 160 L 378 310",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "s1:1_1 <-> wan9:k8s-igrok-02 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
+    ],
+    "marks": [],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": [
+          "lan-s0 <-> s0:1_2 (unknown speed)",
+          "lan-s1 <-> s1:1_2 (unknown speed)",
+          "s0:1_1 <-> wan8:k8s-igrok-01 (unknown speed)",
+          "s1:1_1 <-> wan9:k8s-igrok-02 (unknown speed)"
+        ]
+      },
+      {
+        "dot": "amber",
+        "title": "WAN peers",
+        "items": [
+          "wan8: urn:ogf:network:calit2.optiputer.net:2020:prism-core:k8s-igrok-01",
+          "wan9: urn:ogf:network:calit2.optiputer.net:2020:prism-core:k8s-igrok-02"
+        ]
+      }
+    ]
+  }
+}

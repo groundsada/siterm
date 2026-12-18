@@ -1,0 +1,1019 @@
+{
+  "fixture": "topologies/T3_US_Internet2.json",
+  "sitename": "T3_US_Internet2",
+  "filters": {},
+  "health": null,
+  "cards": false,
+  "golden": {
+    "subtitle": "1 switch, 39 servers, 1 WAN peer",
+    "nodes": {
+      "al2s.internet2.edu": {
+        "pos": [1662, 100],
+        "size": [360, 60],
+        "sublabel": "al2s.internet2.edu"
+      },
+      "s0": {
+        "pos": [1662, 767],
+        "size": [360, 60],
+        "sublabel": "1 link"
+      },
+      "pas.alba.net.internet2.edu": {
+        "pos": [60, 977],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.ashb.net.internet2.edu": {
+        "pos": [594, 977],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.bois.net.internet2.edu": {
+        "pos": [1128, 977],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.bost.net.internet2.edu": {
+        "pos": [1662, 977],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.char.net.internet2.edu": {
+        "pos": [2196, 977],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.cinc.net.internet2.edu": {
+        "pos": [2730, 977],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.clev.net.internet2.edu": {
+        "pos": [3264, 977],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.dall.net.internet2.edu": {
+        "pos": [3798, 977],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.dall3.net.internet2.edu": {
+        "pos": [60, 1179],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.denv.net.internet2.edu": {
+        "pos": [594, 1179],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.elpa.net.internet2.edu": {
+        "pos": [1128, 1179],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.hart2.net.internet2.edu": {
+        "pos": [1662, 1179],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.houh.net.internet2.edu": {
+        "pos": [2196, 1179],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.hous.net.internet2.edu": {
+        "pos": [2730, 1179],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.indi.net.internet2.edu": {
+        "pos": [3264, 1179],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.jack.net.internet2.edu": {
+        "pos": [3798, 1179],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.jcsn.net.internet2.edu": {
+        "pos": [60, 1381],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.lasv.net.internet2.edu": {
+        "pos": [594, 1381],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.losa.net.internet2.edu": {
+        "pos": [1128, 1381],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.losa2.net.internet2.edu": {
+        "pos": [1662, 1381],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.loui.net.internet2.edu": {
+        "pos": [2196, 1381],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.macc.net.internet2.edu": {
+        "pos": [2730, 1381],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.minn.net.internet2.edu": {
+        "pos": [3264, 1381],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.miss.net.internet2.edu": {
+        "pos": [3798, 1381],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.newy32aoa.net.internet2.edu": {
+        "pos": [60, 1583],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.pens.net.internet2.edu": {
+        "pos": [594, 1583],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.phil.net.internet2.edu": {
+        "pos": [1128, 1583],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.phoe.net.internet2.edu": {
+        "pos": [1662, 1583],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.pitt.net.internet2.edu": {
+        "pos": [2196, 1583],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.port.net.internet2.edu": {
+        "pos": [2730, 1583],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.rale.net.internet2.edu": {
+        "pos": [3264, 1583],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.reno.net.internet2.edu": {
+        "pos": [3798, 1583],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.salt.net.internet2.edu": {
+        "pos": [60, 1770],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.seat.net.internet2.edu": {
+        "pos": [594, 1770],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.star.net.internet2.edu": {
+        "pos": [1128, 1770],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.sunn.net.internet2.edu": {
+        "pos": [1662, 1770],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.tole2.net.internet2.edu": {
+        "pos": [2196, 1770],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.tuls.net.internet2.edu": {
+        "pos": [2730, 1770],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "pas.wash.net.internet2.edu": {
+        "pos": [3264, 1770],
+        "size": [360, 60],
+        "sublabel": "2 links"
+      },
+      "lan-s0": {
+        "pos": [1662, 1980],
+        "size": [360, 60],
+        "sublabel": "1 link"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 1687 160 L 1687 462 Q 1687 468 1681 468 L 487.5 468 Q 481.5 468 481.5 474 L 481.5 920 Q 481.5 926 475.5 926 L 250.5 926 Q 244.5 926 244.5 932 L 244.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.alba:HundredGigE0_0_0_26 <-> pas.alba.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1678 160 L 1678 453 Q 1678 459 1672 459 L 478.5 459 Q 472.5 459 472.5 465 L 472.5 911 Q 472.5 917 466.5 917 L 241.5 917 Q 235.5 917 235.5 923 L 235.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.alba:HundredGigE0_0_0_27 <-> pas.alba.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e1",
+        "lines": [
+          {
+            "d": "M 1729 160 L 1729 537 Q 1729 543 1723 543 L 1021.5 543 Q 1015.5 543 1015.5 549 L 1015.5 935 Q 1015.5 941 1009.5 941 L 784.5 941 Q 778.5 941 778.5 947 L 778.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.ashb:HundredGigE0_0_0_32 <-> pas.ashb.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1720 160 L 1720 528 Q 1720 534 1714 534 L 1012.5 534 Q 1006.5 534 1006.5 540 L 1006.5 926 Q 1006.5 932 1000.5 932 L 775.5 932 Q 769.5 932 769.5 938 L 769.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.ashb:HundredGigE0_0_0_33 <-> pas.ashb.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e2",
+        "lines": [
+          {
+            "d": "M 1770.9 160 L 1770.9 612 Q 1770.9 618 1764.9 618 L 1515 618 Q 1509 618 1509 624 L 1509 950 Q 1509 956 1503 956 L 1318.5 956 Q 1312.5 956 1312.5 962 L 1312.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.bois:HundredGigE0_0_0_32 <-> pas.bois.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1761.9 160 L 1761.9 603 Q 1761.9 609 1755.9 609 L 1506 609 Q 1500 609 1500 615 L 1500 941 Q 1500 947 1494 947 L 1309.5 947 Q 1303.5 947 1303.5 953 L 1303.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.bois:HundredGigE0_0_0_33 <-> pas.bois.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e3",
+        "lines": [
+          {
+            "d": "M 1779.3 160 L 1779.3 627 Q 1779.3 633 1773.3 633 L 1530 633 Q 1524 633 1524 639 L 1524 896 Q 1524 902 1530 902 L 1833.5 902 Q 1839.5 902 1839.5 908 L 1839.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.bost:HundredGigE0_0_0_26 <-> pas.bost.net.internet2.edu:enp196s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1770.3 160 L 1770.3 618 Q 1770.3 624 1764.3 624 L 1521 624 Q 1515 624 1515 630 L 1515 905 Q 1515 911 1521 911 L 1824.5 911 Q 1830.5 911 1830.5 917 L 1830.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.bost:HundredGigE0_0_0_27 <-> pas.bost.net.internet2.edu:enp196s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e4",
+        "lines": [
+          {
+            "d": "M 1854.9 160 L 1854.9 438 Q 1854.9 444 1860.9 444 L 2077.5 444 Q 2083.5 444 2083.5 450 L 2083.5 881 Q 2083.5 887 2089.5 887 L 2374.5 887 Q 2380.5 887 2380.5 893 L 2380.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.char:HundredGigE0_0_0_26 <-> pas.char.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1845.9 160 L 1845.9 447 Q 1845.9 453 1851.9 453 L 2068.5 453 Q 2074.5 453 2074.5 459 L 2074.5 890 Q 2074.5 896 2080.5 896 L 2365.5 896 Q 2371.5 896 2371.5 902 L 2371.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.char:HundredGigE0_0_0_27 <-> pas.char.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e5",
+        "lines": [
+          {
+            "d": "M 1896.9 160 L 1896.9 363 Q 1896.9 369 1902.9 369 L 2611.5 369 Q 2617.5 369 2617.5 375 L 2617.5 866 Q 2617.5 872 2623.5 872 L 2908.5 872 Q 2914.5 872 2914.5 878 L 2914.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.cinc:HundredGigE0_0_0_30 <-> pas.cinc.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1887.9 160 L 1887.9 372 Q 1887.9 378 1893.9 378 L 2602.5 378 Q 2608.5 378 2608.5 384 L 2608.5 875 Q 2608.5 881 2614.5 881 L 2899.5 881 Q 2905.5 881 2905.5 887 L 2905.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.cinc:HundredGigE0_0_0_31 <-> pas.cinc.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e6",
+        "lines": [
+          {
+            "d": "M 1938.8 160 L 1938.8 288 Q 1938.8 294 1944.8 294 L 3145.5 294 Q 3151.5 294 3151.5 300 L 3151.5 851 Q 3151.5 857 3157.5 857 L 3442.5 857 Q 3448.5 857 3448.5 863 L 3448.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.clev:HundredGigE0_0_0_30 <-> pas.clev.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1929.8 160 L 1929.8 297 Q 1929.8 303 1935.8 303 L 3136.5 303 Q 3142.5 303 3142.5 309 L 3142.5 860 Q 3142.5 866 3148.5 866 L 3433.5 866 Q 3439.5 866 3439.5 872 L 3439.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.clev:HundredGigE0_0_0_31 <-> pas.clev.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e7",
+        "lines": [
+          {
+            "d": "M 1980.8 160 L 1980.8 213 Q 1980.8 219 1986.8 219 L 3687 219 Q 3693 219 3693 225 L 3693 836 Q 3693 842 3699 842 L 3976.5 842 Q 3982.5 842 3982.5 848 L 3982.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.dall:HundredGigE0_0_0_29 <-> pas.dall.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1971.8 160 L 1971.8 222 Q 1971.8 228 1977.8 228 L 3678 228 Q 3684 228 3684 234 L 3684 845 Q 3684 851 3690 851 L 3967.5 851 Q 3973.5 851 3973.5 857 L 3973.5 977",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.dall:HundredGigE0_0_0_30 <-> pas.dall.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e8",
+        "lines": [
+          {
+            "d": "M 1695.4 160 L 1695.4 477 Q 1695.4 483 1689.4 483 L 502.5 483 Q 496.5 483 496.5 489 L 496.5 1129 Q 496.5 1135 490.5 1135 L 250.5 1135 Q 244.5 1135 244.5 1141 L 244.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:agg1.dall3:HundredGigE0_0_0_46 <-> pas.dall3.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1686.4 160 L 1686.4 468 Q 1686.4 474 1680.4 474 L 493.5 474 Q 487.5 474 487.5 480 L 487.5 1120 Q 487.5 1126 481.5 1126 L 241.5 1126 Q 235.5 1126 235.5 1132 L 235.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:agg1.dall3:HundredGigE0_0_0_47 <-> pas.dall3.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e9",
+        "lines": [
+          {
+            "d": "M 1737.4 160 L 1737.4 552 Q 1737.4 558 1731.4 558 L 1036.5 558 Q 1030.5 558 1030.5 564 L 1030.5 1144 Q 1030.5 1150 1024.5 1150 L 784.5 1150 Q 778.5 1150 778.5 1156 L 778.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.denv:HundredGigE0_0_0_30 <-> pas.denv.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1728.4 160 L 1728.4 543 Q 1728.4 549 1722.4 549 L 1027.5 549 Q 1021.5 549 1021.5 555 L 1021.5 1135 Q 1021.5 1141 1015.5 1141 L 775.5 1141 Q 769.5 1141 769.5 1147 L 769.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.denv:HundredGigE0_0_0_31 <-> pas.denv.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e10",
+        "lines": [
+          {
+            "d": "M 1787.7 160 L 1787.7 642 Q 1787.7 648 1781.7 648 L 1545 648 Q 1539 648 1539 654 L 1539 1159 Q 1539 1165 1533 1165 L 1318.5 1165 Q 1312.5 1165 1312.5 1171 L 1312.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.elpa:HundredGigE0_0_0_30 <-> pas.elpa.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1778.7 160 L 1778.7 633 Q 1778.7 639 1772.7 639 L 1536 639 Q 1530 639 1530 645 L 1530 1150 Q 1530 1156 1524 1156 L 1309.5 1156 Q 1303.5 1156 1303.5 1162 L 1303.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.elpa:HundredGigE0_0_0_31 <-> pas.elpa.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e11",
+        "lines": [
+          {
+            "d": "M 1796.1 160 L 1796.1 657 Q 1796.1 663 1790.1 663 L 1560 663 Q 1554 663 1554 669 L 1554 1105 Q 1554 1111 1560 1111 L 1840.5 1111 Q 1846.5 1111 1846.5 1117 L 1846.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.hart2:HundredGigE0_0_0_26 <-> pas.hart2.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1787.1 160 L 1787.1 648 Q 1787.1 654 1781.1 654 L 1551 654 Q 1545 654 1545 660 L 1545 1114 Q 1545 1120 1551 1120 L 1831.5 1120 Q 1837.5 1120 1837.5 1126 L 1837.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.hart2:HundredGigE0_0_0_27 <-> pas.hart2.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e12",
+        "lines": [
+          {
+            "d": "M 1863.3 160 L 1863.3 423 Q 1863.3 429 1869.3 429 L 2092.5 429 Q 2098.5 429 2098.5 435 L 2098.5 1090 Q 2098.5 1096 2104.5 1096 L 2374.5 1096 Q 2380.5 1096 2380.5 1102 L 2380.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.houh:HundredGigE0_0_0_26 <-> pas.houh.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1854.3 160 L 1854.3 432 Q 1854.3 438 1860.3 438 L 2083.5 438 Q 2089.5 438 2089.5 444 L 2089.5 1099 Q 2089.5 1105 2095.5 1105 L 2365.5 1105 Q 2371.5 1105 2371.5 1111 L 2371.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.houh:HundredGigE0_0_0_27 <-> pas.houh.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e13",
+        "lines": [
+          {
+            "d": "M 1905.3 160 L 1905.3 348 Q 1905.3 354 1911.3 354 L 2626.5 354 Q 2632.5 354 2632.5 360 L 2632.5 1075 Q 2632.5 1081 2638.5 1081 L 2908.5 1081 Q 2914.5 1081 2914.5 1087 L 2914.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.hous:HundredGigE0_0_0_30 <-> pas.hous.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1896.3 160 L 1896.3 357 Q 1896.3 363 1902.3 363 L 2617.5 363 Q 2623.5 363 2623.5 369 L 2623.5 1084 Q 2623.5 1090 2629.5 1090 L 2899.5 1090 Q 2905.5 1090 2905.5 1096 L 2905.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.hous:HundredGigE0_0_0_31 <-> pas.hous.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e14",
+        "lines": [
+          {
+            "d": "M 1947.2 160 L 1947.2 273 Q 1947.2 279 1953.2 279 L 3160.5 279 Q 3166.5 279 3166.5 285 L 3166.5 1060 Q 3166.5 1066 3172.5 1066 L 3442.5 1066 Q 3448.5 1066 3448.5 1072 L 3448.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.indi:HundredGigE0_0_0_30 <-> pas.indi.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1938.2 160 L 1938.2 282 Q 1938.2 288 1944.2 288 L 3151.5 288 Q 3157.5 288 3157.5 294 L 3157.5 1069 Q 3157.5 1075 3163.5 1075 L 3433.5 1075 Q 3439.5 1075 3439.5 1081 L 3439.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.indi:HundredGigE0_0_0_31 <-> pas.indi.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e15",
+        "lines": [
+          {
+            "d": "M 1989.2 160 L 1989.2 198 Q 1989.2 204 1995.2 204 L 3702 204 Q 3708 204 3708 210 L 3708 1045 Q 3708 1051 3714 1051 L 3976.5 1051 Q 3982.5 1051 3982.5 1057 L 3982.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.jack:HundredGigE0_0_0_28 <-> pas.jack.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1980.2 160 L 1980.2 207 Q 1980.2 213 1986.2 213 L 3693 213 Q 3699 213 3699 219 L 3699 1054 Q 3699 1060 3705 1060 L 3967.5 1060 Q 3973.5 1060 3973.5 1066 L 3973.5 1179",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.jack:HundredGigE0_0_0_29 <-> pas.jack.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e16",
+        "lines": [
+          {
+            "d": "M 1703.8 160 L 1703.8 492 Q 1703.8 498 1697.8 498 L 517.5 498 Q 511.5 498 511.5 504 L 511.5 1331 Q 511.5 1337 505.5 1337 L 250.5 1337 Q 244.5 1337 244.5 1343 L 244.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.jcsn:HundredGigE0_0_0_26 <-> pas.jcsn.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1694.8 160 L 1694.8 483 Q 1694.8 489 1688.8 489 L 508.5 489 Q 502.5 489 502.5 495 L 502.5 1322 Q 502.5 1328 496.5 1328 L 241.5 1328 Q 235.5 1328 235.5 1334 L 235.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.jcsn:HundredGigE0_0_0_27 <-> pas.jcsn.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e17",
+        "lines": [
+          {
+            "d": "M 1745.8 160 L 1745.8 567 Q 1745.8 573 1739.8 573 L 1051.5 573 Q 1045.5 573 1045.5 579 L 1045.5 1346 Q 1045.5 1352 1039.5 1352 L 784.5 1352 Q 778.5 1352 778.5 1358 L 778.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.lasv:HundredGigE0_0_0_28 <-> pas.lasv.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1736.8 160 L 1736.8 558 Q 1736.8 564 1730.8 564 L 1042.5 564 Q 1036.5 564 1036.5 570 L 1036.5 1337 Q 1036.5 1343 1030.5 1343 L 775.5 1343 Q 769.5 1343 769.5 1349 L 769.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.lasv:HundredGigE0_0_0_29 <-> pas.lasv.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e18",
+        "lines": [
+          {
+            "d": "M 1804.5 160 L 1804.5 672 Q 1804.5 678 1798.5 678 L 1575 678 Q 1569 678 1569 684 L 1569 1361 Q 1569 1367 1563 1367 L 1318.5 1367 Q 1312.5 1367 1312.5 1373 L 1312.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.losa:HundredGigE0_0_0_27 <-> pas.losa.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1795.5 160 L 1795.5 663 Q 1795.5 669 1789.5 669 L 1566 669 Q 1560 669 1560 675 L 1560 1352 Q 1560 1358 1554 1358 L 1309.5 1358 Q 1303.5 1358 1303.5 1364 L 1303.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.losa:HundredGigE0_0_0_31 <-> pas.losa.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e19",
+        "lines": [
+          {
+            "d": "M 1812.9 160 L 1812.9 687 Q 1812.9 693 1806.9 693 L 1590 693 Q 1584 693 1584 699 L 1584 1307 Q 1584 1313 1590 1313 L 1840.5 1313 Q 1846.5 1313 1846.5 1319 L 1846.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:agg1.losa2:HundredGigE0_0_0_11 <-> pas.losa2.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1803.9 160 L 1803.9 678 Q 1803.9 684 1797.9 684 L 1581 684 Q 1575 684 1575 690 L 1575 1316 Q 1575 1322 1581 1322 L 1831.5 1322 Q 1837.5 1322 1837.5 1328 L 1837.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:agg1.losa2:HundredGigE0_0_0_41 <-> pas.losa2.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e20",
+        "lines": [
+          {
+            "d": "M 1871.7 160 L 1871.7 408 Q 1871.7 414 1877.7 414 L 2107.5 414 Q 2113.5 414 2113.5 420 L 2113.5 1292 Q 2113.5 1298 2119.5 1298 L 2374.5 1298 Q 2380.5 1298 2380.5 1304 L 2380.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.loui:HundredGigE0_0_0_26 <-> pas.loui.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1862.7 160 L 1862.7 417 Q 1862.7 423 1868.7 423 L 2098.5 423 Q 2104.5 423 2104.5 429 L 2104.5 1301 Q 2104.5 1307 2110.5 1307 L 2365.5 1307 Q 2371.5 1307 2371.5 1313 L 2371.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.loui:HundredGigE0_0_0_27 <-> pas.loui.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e21",
+        "lines": [
+          {
+            "d": "M 1913.7 160 L 1913.7 333 Q 1913.7 339 1919.7 339 L 2641.5 339 Q 2647.5 339 2647.5 345 L 2647.5 1277 Q 2647.5 1283 2653.5 1283 L 2908.5 1283 Q 2914.5 1283 2914.5 1289 L 2914.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.macc:HundredGigE0_0_0_6 <-> pas.macc.net.internet2.edu:enp14s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1904.7 160 L 1904.7 342 Q 1904.7 348 1910.7 348 L 2632.5 348 Q 2638.5 348 2638.5 354 L 2638.5 1286 Q 2638.5 1292 2644.5 1292 L 2899.5 1292 Q 2905.5 1292 2905.5 1298 L 2905.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.macc:HundredGigE0_0_0_8 <-> pas.macc.net.internet2.edu:enp14s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e22",
+        "lines": [
+          {
+            "d": "M 1955.6 160 L 1955.6 258 Q 1955.6 264 1961.6 264 L 3175.5 264 Q 3181.5 264 3181.5 270 L 3181.5 1262 Q 3181.5 1268 3187.5 1268 L 3442.5 1268 Q 3448.5 1268 3448.5 1274 L 3448.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.minn:HundredGigE0_0_0_31 <-> pas.minn.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1946.6 160 L 1946.6 267 Q 1946.6 273 1952.6 273 L 3166.5 273 Q 3172.5 273 3172.5 279 L 3172.5 1271 Q 3172.5 1277 3178.5 1277 L 3433.5 1277 Q 3439.5 1277 3439.5 1283 L 3439.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.minn:HundredGigE0_0_0_32 <-> pas.minn.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e23",
+        "lines": [
+          {
+            "d": "M 1997.6 160 L 1997.6 183 Q 1997.6 189 2003.6 189 L 3717 189 Q 3723 189 3723 195 L 3723 1247 Q 3723 1253 3729 1253 L 3976.5 1253 Q 3982.5 1253 3982.5 1259 L 3982.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.miss:HundredGigE0_0_0_26 <-> pas.miss.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1988.6 160 L 1988.6 192 Q 1988.6 198 1994.6 198 L 3708 198 Q 3714 198 3714 204 L 3714 1256 Q 3714 1262 3720 1262 L 3967.5 1262 Q 3973.5 1262 3973.5 1268 L 3973.5 1381",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.miss:HundredGigE0_0_0_27 <-> pas.miss.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e24",
+        "lines": [
+          {
+            "d": "M 1712.2 160 L 1712.2 507 Q 1712.2 513 1706.2 513 L 532.5 513 Q 526.5 513 526.5 519 L 526.5 1533 Q 526.5 1539 520.5 1539 L 250.5 1539 Q 244.5 1539 244.5 1545 L 244.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.newy32aoa:HundredGigE0_0_0_30 <-> pas.newy32aoa.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1703.2 160 L 1703.2 498 Q 1703.2 504 1697.2 504 L 523.5 504 Q 517.5 504 517.5 510 L 517.5 1524 Q 517.5 1530 511.5 1530 L 241.5 1530 Q 235.5 1530 235.5 1536 L 235.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.newy32aoa:HundredGigE0_0_0_31 <-> pas.newy32aoa.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e25",
+        "lines": [
+          {
+            "d": "M 1754.2 160 L 1754.2 582 Q 1754.2 588 1748.2 588 L 1066.5 588 Q 1060.5 588 1060.5 594 L 1060.5 1548 Q 1060.5 1554 1054.5 1554 L 784.5 1554 Q 778.5 1554 778.5 1560 L 778.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.pens:HundredGigE0_0_0_26 <-> pas.pens.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1745.2 160 L 1745.2 573 Q 1745.2 579 1739.2 579 L 1057.5 579 Q 1051.5 579 1051.5 585 L 1051.5 1539 Q 1051.5 1545 1045.5 1545 L 775.5 1545 Q 769.5 1545 769.5 1551 L 769.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.pens:HundredGigE0_0_0_27 <-> pas.pens.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e26",
+        "lines": [
+          {
+            "d": "M 1821.3 160 L 1821.3 702 Q 1821.3 708 1815.3 708 L 1605 708 Q 1599 708 1599 714 L 1599 1563 Q 1599 1569 1593 1569 L 1318.5 1569 Q 1312.5 1569 1312.5 1575 L 1312.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.phil:HundredGigE0_0_0_32 <-> pas.phil.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1812.3 160 L 1812.3 693 Q 1812.3 699 1806.3 699 L 1596 699 Q 1590 699 1590 705 L 1590 1554 Q 1590 1560 1584 1560 L 1309.5 1560 Q 1303.5 1560 1303.5 1566 L 1303.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.phil:HundredGigE0_0_0_33 <-> pas.phil.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e27",
+        "lines": [
+          {
+            "d": "M 1829.7 160 L 1829.7 717 Q 1829.7 723 1823.7 723 L 1620 723 Q 1614 723 1614 729 L 1614 1509 Q 1614 1515 1620 1515 L 1840.5 1515 Q 1846.5 1515 1846.5 1521 L 1846.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.phoe:HundredGigE0_0_0_26 <-> pas.phoe.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1820.7 160 L 1820.7 708 Q 1820.7 714 1814.7 714 L 1611 714 Q 1605 714 1605 720 L 1605 1518 Q 1605 1524 1611 1524 L 1831.5 1524 Q 1837.5 1524 1837.5 1530 L 1837.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.phoe:HundredGigE0_0_0_27 <-> pas.phoe.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e28",
+        "lines": [
+          {
+            "d": "M 1880.1 160 L 1880.1 393 Q 1880.1 399 1886.1 399 L 2122.5 399 Q 2128.5 399 2128.5 405 L 2128.5 1494 Q 2128.5 1500 2134.5 1500 L 2374.5 1500 Q 2380.5 1500 2380.5 1506 L 2380.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.pitt:HundredGigE0_0_0_28 <-> pas.pitt.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1871.1 160 L 1871.1 402 Q 1871.1 408 1877.1 408 L 2113.5 408 Q 2119.5 408 2119.5 414 L 2119.5 1503 Q 2119.5 1509 2125.5 1509 L 2365.5 1509 Q 2371.5 1509 2371.5 1515 L 2371.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.pitt:HundredGigE0_0_0_29 <-> pas.pitt.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e29",
+        "lines": [
+          {
+            "d": "M 1922.1 160 L 1922.1 318 Q 1922.1 324 1928.1 324 L 2656.5 324 Q 2662.5 324 2662.5 330 L 2662.5 1479 Q 2662.5 1485 2668.5 1485 L 2908.5 1485 Q 2914.5 1485 2914.5 1491 L 2914.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.port:HundredGigE0_0_0_26 <-> pas.port.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1913.1 160 L 1913.1 327 Q 1913.1 333 1919.1 333 L 2647.5 333 Q 2653.5 333 2653.5 339 L 2653.5 1488 Q 2653.5 1494 2659.5 1494 L 2899.5 1494 Q 2905.5 1494 2905.5 1500 L 2905.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.port:HundredGigE0_0_0_27 <-> pas.port.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e30",
+        "lines": [
+          {
+            "d": "M 1964 160 L 1964 243 Q 1964 249 1970 249 L 3190.5 249 Q 3196.5 249 3196.5 255 L 3196.5 1464 Q 3196.5 1470 3202.5 1470 L 3442.5 1470 Q 3448.5 1470 3448.5 1476 L 3448.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.rale:HundredGigE0_0_0_28 <-> pas.rale.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1955 160 L 1955 252 Q 1955 258 1961 258 L 3181.5 258 Q 3187.5 258 3187.5 264 L 3187.5 1473 Q 3187.5 1479 3193.5 1479 L 3433.5 1479 Q 3439.5 1479 3439.5 1485 L 3439.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.rale:HundredGigE0_0_0_29 <-> pas.rale.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e31",
+        "lines": [
+          {
+            "d": "M 2006 160 L 2006 168 Q 2006 174 2012 174 L 3732 174 Q 3738 174 3738 180 L 3738 1449 Q 3738 1455 3744 1455 L 3976.5 1455 Q 3982.5 1455 3982.5 1461 L 3982.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.reno:HundredGigE0_0_0_26 <-> pas.reno.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1997 160 L 1997 177 Q 1997 183 2003 183 L 3723 183 Q 3729 183 3729 189 L 3729 1458 Q 3729 1464 3735 1464 L 3967.5 1464 Q 3973.5 1464 3973.5 1470 L 3973.5 1583",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.reno:HundredGigE0_0_0_27 <-> pas.reno.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e32",
+        "lines": [
+          {
+            "d": "M 1720.6 160 L 1720.6 522 Q 1720.6 528 1714.6 528 L 547.5 528 Q 541.5 528 541.5 534 L 541.5 1720 Q 541.5 1726 535.5 1726 L 250.5 1726 Q 244.5 1726 244.5 1732 L 244.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.salt:HundredGigE0_0_0_30 <-> pas.salt.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1711.6 160 L 1711.6 513 Q 1711.6 519 1705.6 519 L 538.5 519 Q 532.5 519 532.5 525 L 532.5 1711 Q 532.5 1717 526.5 1717 L 241.5 1717 Q 235.5 1717 235.5 1723 L 235.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.salt:HundredGigE0_0_0_31 <-> pas.salt.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e33",
+        "lines": [
+          {
+            "d": "M 1762.6 160 L 1762.6 597 Q 1762.6 603 1756.6 603 L 1081.5 603 Q 1075.5 603 1075.5 609 L 1075.5 1735 Q 1075.5 1741 1069.5 1741 L 784.5 1741 Q 778.5 1741 778.5 1747 L 778.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.seat:HundredGigE0_0_0_30 <-> pas.seat.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1753.6 160 L 1753.6 588 Q 1753.6 594 1747.6 594 L 1072.5 594 Q 1066.5 594 1066.5 600 L 1066.5 1726 Q 1066.5 1732 1060.5 1732 L 775.5 1732 Q 769.5 1732 769.5 1738 L 769.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.seat:HundredGigE0_0_0_31 <-> pas.seat.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e34",
+        "lines": [
+          {
+            "d": "M 1838.1 160 L 1838.1 732 Q 1838.1 738 1832.1 738 L 1635 738 Q 1629 738 1629 744 L 1629 1750 Q 1629 1756 1623 1756 L 1318.5 1756 Q 1312.5 1756 1312.5 1762 L 1312.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.star:HundredGigE0_0_0_32 <-> pas.star.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1829.1 160 L 1829.1 723 Q 1829.1 729 1823.1 729 L 1626 729 Q 1620 729 1620 735 L 1620 1741 Q 1620 1747 1614 1747 L 1309.5 1747 Q 1303.5 1747 1303.5 1753 L 1303.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.star:HundredGigE0_0_0_33 <-> pas.star.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e35",
+        "lines": [
+          {
+            "d": "M 1846.5 160 L 1846.5 747 Q 1846.5 753 1840.5 753 L 1650 753 Q 1644 753 1644 759 L 1644 1696 Q 1644 1702 1650 1702 L 1840.5 1702 Q 1846.5 1702 1846.5 1708 L 1846.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.sunn:HundredGigE0_0_0_30 <-> pas.sunn.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1837.5 160 L 1837.5 738 Q 1837.5 744 1831.5 744 L 1641 744 Q 1635 744 1635 750 L 1635 1705 Q 1635 1711 1641 1711 L 1831.5 1711 Q 1837.5 1711 1837.5 1717 L 1837.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.sunn:HundredGigE0_0_0_31 <-> pas.sunn.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e36",
+        "lines": [
+          {
+            "d": "M 1888.5 160 L 1888.5 378 Q 1888.5 384 1894.5 384 L 2137.5 384 Q 2143.5 384 2143.5 390 L 2143.5 1681 Q 2143.5 1687 2149.5 1687 L 2374.5 1687 Q 2380.5 1687 2380.5 1693 L 2380.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.tole2:HundredGigE0_0_0_26 <-> pas.tole2.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1879.5 160 L 1879.5 387 Q 1879.5 393 1885.5 393 L 2128.5 393 Q 2134.5 393 2134.5 399 L 2134.5 1690 Q 2134.5 1696 2140.5 1696 L 2365.5 1696 Q 2371.5 1696 2371.5 1702 L 2371.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.tole2:HundredGigE0_0_0_27 <-> pas.tole2.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e37",
+        "lines": [
+          {
+            "d": "M 1930.4 160 L 1930.4 303 Q 1930.4 309 1936.4 309 L 2671.5 309 Q 2677.5 309 2677.5 315 L 2677.5 1666 Q 2677.5 1672 2683.5 1672 L 2908.5 1672 Q 2914.5 1672 2914.5 1678 L 2914.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.tuls:HundredGigE0_0_0_26 <-> pas.tuls.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1921.4 160 L 1921.4 312 Q 1921.4 318 1927.4 318 L 2662.5 318 Q 2668.5 318 2668.5 324 L 2668.5 1675 Q 2668.5 1681 2674.5 1681 L 2899.5 1681 Q 2905.5 1681 2905.5 1687 L 2905.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.tuls:HundredGigE0_0_0_27 <-> pas.tuls.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e38",
+        "lines": [
+          {
+            "d": "M 1972.4 160 L 1972.4 228 Q 1972.4 234 1978.4 234 L 3205.5 234 Q 3211.5 234 3211.5 240 L 3211.5 1651 Q 3211.5 1657 3217.5 1657 L 3442.5 1657 Q 3448.5 1657 3448.5 1663 L 3448.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.wash:HundredGigE0_0_0_30 <-> pas.wash.net.internet2.edu:enp65s0f0np0 (100G)",
+            "off": false
+          },
+          {
+            "d": "M 1963.4 160 L 1963.4 237 Q 1963.4 243 1969.4 243 L 3196.5 243 Q 3202.5 243 3202.5 249 L 3202.5 1660 Q 3202.5 1666 3208.5 1666 L 3433.5 1666 Q 3439.5 1666 3439.5 1672 L 3439.5 1770",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "al2s.internet2.edu:core1.wash:HundredGigE0_0_0_31 <-> pas.wash.net.internet2.edu:enp65s0f1np1 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e39",
+        "lines": [
+          {
+            "d": "M 1853.5 827 L 1853.5 956 Q 1853.5 962 1847.5 962 L 1656 962 Q 1650 962 1650 968 L 1650 1899 Q 1650 1905 1656 1905 L 1836 1905 Q 1842 1905 1842 1911 L 1842 1980",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "lan-s0 <-> s0:1_1 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
+    ],
+    "marks": [],
+    "cards": []
+  }
+}

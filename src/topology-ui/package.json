@@ -1,0 +1,18 @@
+{
+  "name": "siterm-topology-ui",
+  "private": true,
+  "type": "module",
+  "description": "React Flow topology viewer; npm run build writes ../html/assets/js/topology.bundle.{js,css}",
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --minify --format=iife --jsx=automatic --external:/assets/fonts/* --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../html/assets/js/topology.bundle.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@xyflow/react": "^13.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

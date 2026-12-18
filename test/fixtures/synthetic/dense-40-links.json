@@ -1,0 +1,307 @@
+{
+  "sw0": {
+    "DeviceInfo": { "type": "switch" },
+    "topo": {
+      "Ethernet1": { "device": "h00", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet21": {
+        "device": "h00",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet2": { "device": "h01", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet22": {
+        "device": "h01",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet3": { "device": "h02", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet23": {
+        "device": "h02",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet4": { "device": "h03", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet24": {
+        "device": "h03",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet5": { "device": "h04", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet25": {
+        "device": "h04",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet6": { "device": "h05", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet26": {
+        "device": "h05",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet7": { "device": "h06", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet27": {
+        "device": "h06",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet8": { "device": "h07", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet28": {
+        "device": "h07",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet9": { "device": "h08", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet29": {
+        "device": "h08",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet10": { "device": "h09", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet30": {
+        "device": "h09",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet11": { "device": "h10", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet31": {
+        "device": "h10",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet12": { "device": "h11", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet32": {
+        "device": "h11",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet13": { "device": "h12", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet33": {
+        "device": "h12",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet14": { "device": "h13", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet34": {
+        "device": "h13",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet15": { "device": "h14", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet35": {
+        "device": "h14",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet16": { "device": "h15", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet36": {
+        "device": "h15",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet17": { "device": "h16", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet37": {
+        "device": "h16",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet18": { "device": "h17", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet38": {
+        "device": "h17",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet19": { "device": "h18", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet39": {
+        "device": "h18",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      },
+      "Ethernet20": { "device": "h19", "port": "eth0", "bandwidth": 100000 },
+      "Ethernet40": {
+        "device": "h19",
+        "port": "eth1",
+        "bandwidth": 100000,
+        "portchannel": "Po1",
+        "remoteportchannel": "bond0"
+      }
+    }
+  },
+  "h00": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet1", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet21", "bandwidth": 100000 }
+    }
+  },
+  "h01": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet2", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet22", "bandwidth": 100000 }
+    }
+  },
+  "h02": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet3", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet23", "bandwidth": 100000 }
+    }
+  },
+  "h03": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet4", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet24", "bandwidth": 100000 }
+    }
+  },
+  "h04": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet5", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet25", "bandwidth": 100000 }
+    }
+  },
+  "h05": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet6", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet26", "bandwidth": 100000 }
+    }
+  },
+  "h06": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet7", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet27", "bandwidth": 100000 }
+    }
+  },
+  "h07": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet8", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet28", "bandwidth": 100000 }
+    }
+  },
+  "h08": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet9", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet29", "bandwidth": 100000 }
+    }
+  },
+  "h09": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet10", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet30", "bandwidth": 100000 }
+    }
+  },
+  "h10": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet11", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet31", "bandwidth": 100000 }
+    }
+  },
+  "h11": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet12", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet32", "bandwidth": 100000 }
+    }
+  },
+  "h12": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet13", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet33", "bandwidth": 100000 }
+    }
+  },
+  "h13": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet14", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet34", "bandwidth": 100000 }
+    }
+  },
+  "h14": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet15", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet35", "bandwidth": 100000 }
+    }
+  },
+  "h15": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet16", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet36", "bandwidth": 100000 }
+    }
+  },
+  "h16": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet17", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet37", "bandwidth": 100000 }
+    }
+  },
+  "h17": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet18", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet38", "bandwidth": 100000 }
+    }
+  },
+  "h18": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet19", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet39", "bandwidth": 100000 }
+    }
+  },
+  "h19": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet20", "bandwidth": 100000 },
+      "eth1": { "device": "sw0", "port": "Ethernet40", "bandwidth": 100000 }
+    }
+  }
+}

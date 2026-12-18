@@ -1,0 +1,227 @@
+{
+  "fixture": "synthetic/switch-chain.json",
+  "sitename": "switch-chain",
+  "filters": {},
+  "health": {
+    "frontend": [
+      {
+        "service": "SiteRM-FE",
+        "state": "OK",
+        "detail": ""
+      },
+      {
+        "service": "SNMPMonitor",
+        "state": "WARNING",
+        "detail": "slow"
+      }
+    ],
+    "hosts": {
+      "host0": [
+        {
+          "service": "Agent",
+          "state": "FAILED",
+          "detail": "unit test failure"
+        }
+      ],
+      "host1": [
+        {
+          "service": "Agent",
+          "state": "WARNING",
+          "detail": ""
+        },
+        {
+          "service": "SNMP",
+          "state": "OK",
+          "detail": ""
+        }
+      ],
+      "host2": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ],
+      "ghost-host": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "cards": true,
+  "golden": {
+    "subtitle": "3 switches, 3 servers, 0 WAN peers; frontend WARNING",
+    "nodes": {
+      "sw0": {
+        "pos": [60, 100],
+        "size": [140, 60],
+        "sublabel": "2 links"
+      },
+      "sw1": {
+        "pos": [260, 100],
+        "size": [140, 60],
+        "sublabel": "3 links"
+      },
+      "sw2": {
+        "pos": [460, 100],
+        "size": [140, 60],
+        "sublabel": "2 links"
+      },
+      "host0": {
+        "pos": [60, 310],
+        "size": [140, 60],
+        "sublabel": "1 link, agent FAILED"
+      },
+      "host1": {
+        "pos": [260, 310],
+        "size": [140, 60],
+        "sublabel": "1 link, agent WARNING"
+      },
+      "host2": {
+        "pos": [460, 310],
+        "size": [140, 60],
+        "sublabel": "1 link, agent OK"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 130 160 L 130 310",
+            "cls": "s25g",
+            "width": 1.6,
+            "title": "host0:eth0 <-> sw0:Ethernet1 (25G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e1",
+        "lines": [
+          {
+            "d": "M 330 160 L 330 310",
+            "cls": "s25g",
+            "width": 1.6,
+            "title": "host1:eth0 <-> sw1:Ethernet1 (25G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e2",
+        "lines": [
+          {
+            "d": "M 530 160 L 530 310",
+            "cls": "s25g",
+            "width": 1.6,
+            "title": "host2:eth0 <-> sw2:Ethernet1 (25G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e3",
+        "lines": [
+          {
+            "d": "M 200 130 L 260 130",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "sw0:Ethernet48 <-> sw1:Ethernet1 (400G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e4",
+        "lines": [
+          {
+            "d": "M 400 130 L 460 130",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "sw1:Ethernet48 <-> sw2:Ethernet1 (400G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
+    ],
+    "marks": [
+      {
+        "id": "server0",
+        "state": "FAILED",
+        "title": "host0: Agent FAILED - unit test failure",
+        "x": 190,
+        "y": 320
+      },
+      {
+        "id": "server1",
+        "state": "WARNING",
+        "title": "host1: Agent WARNING",
+        "x": 390,
+        "y": 320
+      },
+      {
+        "id": "server2",
+        "state": "OK",
+        "title": "host2: OK",
+        "x": 590,
+        "y": 320
+      }
+    ],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Node health",
+        "items": ["OK", "UNKNOWN (no recent report)", "WARNING", "FAILED"]
+      },
+      {
+        "dot": "amber",
+        "title": "Frontend services",
+        "items": ["SiteRM-FE: OK", "SNMPMonitor: WARNING - slow"]
+      },
+      {
+        "dot": "rose",
+        "title": "Device issues",
+        "items": [
+          "host0: Agent FAILED - unit test failure",
+          "host1: Agent WARNING"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": [
+          "host0:eth0 <-> sw0:Ethernet1 (25G)",
+          "host1:eth0 <-> sw1:Ethernet1 (25G)",
+          "host2:eth0 <-> sw2:Ethernet1 (25G)",
+          "sw0:Ethernet48 <-> sw1:Ethernet1 (400G)",
+          "sw1:Ethernet48 <-> sw2:Ethernet1 (400G)"
+        ]
+      }
+    ]
+  }
+}

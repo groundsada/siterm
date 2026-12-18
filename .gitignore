@@ -158,3 +158,5 @@ cython_debug/
 #.idea/
 
 
+src/html/assets/js/topology.bundle.js
+src/html/assets/js/topology.bundle.css

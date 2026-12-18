@@ -44,15 +44,7 @@ from SiteFE.REST.dependencies import (
     depGetModel,
     forbidExtraQueryParams,
 )
-from SiteFE.REST.Topo import ARCHIFY_HEADERS, loadActiveDeltas, loadTopology
-from SiteRMLibs.ArchifyTopology import (
-    ArchifyRenderError,
-    ArchifyUnavailable,
-    buildDiagram,
-    portKey,
-    renderDiagramHTML,
-    summarizeServiceStates,
-)
+from SiteFE.REST.Topo import legacyHeaders, loadActiveDeltas, loadTopology, viewerHtml
 from SiteRMLibs.CustomExceptions import ModelNotFound, WrongInputError
 from SiteRMLibs.DefaultParams import IDEMPOTENCY_STALE_TIMEOUT
 from SiteRMLibs.MainUtilities import (
@@ -62,6 +54,7 @@ from SiteRMLibs.MainUtilities import (
     getstartupconfig,
     getUTCnow,
 )
+from SiteRMLibs.TopologyDiagram import buildDiagram, portKey, summarizeServiceStates
 from sqlalchemy.exc import IntegrityError
 
 router = APIRouter()
@@ -102,7 +95,7 @@ class PreviewHop(BaseModel):
 
 
 class PreviewRequest(BaseModel):
-    """Archify preview request."""
+    """Diagram preview request."""
 
     model_config = ConfigDict(extra="forbid")
     path: list[PreviewHop] = Field(min_length=1, max_length=128)
@@ -178,7 +171,7 @@ def _record(row: dict, sitename: str) -> dict:
         "delta_id": row["deltaid"],
         "reduction_id": row["reductionid"],
         "connection_ids": json.loads(row["connids"]),
-        "archify": f"/api/{sitename}/intents/{row['uid']}/archify",
+        "diagram": f"/api/{sitename}/intents/{row['uid']}/diagram",
         "history": json.loads(row["history"]),
         "created": _rfc3339(row["insertdate"]),
         "updated": _rfc3339(row["updatedate"]),
@@ -522,10 +515,10 @@ async def listIntents(
 
 
 # =========================================================
-# Archify diagrams
+# Path diagrams
 # =========================================================
-async def _renderPath(deps, sitename: str, pathId: str, ports: list[tuple[str, str]], vlan: int, view: str) -> Response:
-    """Render the Archify diagram of one booked or previewed path."""
+def _buildPathDiagram(deps, sitename: str, pathId: str, ports: list[tuple[str, str]], vlan: int, view: str):
+    """Build the diagram of one booked or previewed path, or return the problem response."""
     hops = {}
     for node, port in ports:
         hops.setdefault(node, {})[portKey(port)] = {"port": port, "vlan": vlan, "state": ""}
@@ -535,35 +528,38 @@ async def _renderPath(deps, sitename: str, pathId: str, ports: list[tuple[str, s
         diagram = buildDiagram(loadTopology(deps, sitename), sitename, {"path": pathFilter}, health, cards=view == "full")
     except HTTPException:
         return _problem(IntentError(503, "topology-unavailable", "Topology unavailable", "The site topology is not available. Retry later."))
-    if not diagram["ir"]["components"]:
+    if not diagram["nodes"]:
         return _problem(IntentError(404, "no-devices", "No devices", "No topology devices match the path."))
-    try:
-        html = await asyncio.to_thread(renderDiagramHTML, diagram)
-    except ArchifyUnavailable as ex:
-        log.error("Archify renderer unavailable: %s", ex)
-        return _problem(IntentError(503, "archify-unavailable", "Archify unavailable", "The Archify renderer is not available."))
-    except ArchifyRenderError as ex:
-        log.error("Archify failed to render %s: %s", pathId, ex)
-        return _problem(IntentError(500, "archify-failed", "Archify failed", "Archify failed to render the diagram."))
-    return HTMLResponse(content=html, headers=ARCHIFY_HEADERS)
+    return diagram
+
+
+def _pathDiagram(deps, sitename: str, pathId: str, ports: list[tuple[str, str]], vlan: int, view: str) -> Response:
+    """Diagram JSON for the preview/intent endpoints."""
+    out = _buildPathDiagram(deps, sitename, pathId, ports, vlan, view)
+    return out if isinstance(out, Response) else JSONResponse(content=out)
+
+
+def _legacyPathHtml(deps, sitename: str, pathId: str, ports: list[tuple[str, str]], vlan: int, view: str) -> Response:
+    """The same diagram on the deprecated archify URLs, as a viewer page."""
+    out = _buildPathDiagram(deps, sitename, pathId, ports, vlan, view)
+    return out if isinstance(out, Response) else HTMLResponse(content=viewerHtml(out), headers=legacyHeaders(sitename))
 
 
 @router.post(
-    "/{sitename}/topo/archify/preview",
-    summary="Preview a path as an Archify diagram",
-    description="Renders the given path ports and VLAN as an Archify HTML diagram, without booking anything.",
+    "/{sitename}/topo/graph/preview",
+    summary="Preview a path as a diagram",
+    description="Returns the diagram JSON of the given path ports and VLAN, without booking anything.",
     tags=["Intents"],
-    response_class=HTMLResponse,
     openapi_extra=_bodyDoc("application/json", 'Body {"path": [{"node", "port"}], "vlan_tag": 1-4094, "view": "full"|"graph"}.'),
-    responses={200: {"description": "Archify HTML diagram", "content": {"text/html": {}}}, **DEFAULT_RESPONSES},
+    responses={200: {"description": "Diagram JSON"}, **DEFAULT_RESPONSES},
 )
-async def previewArchify(
+async def previewDiagram(
     request: Request,
     sitename: str = Path(..., description="The site name.", examples=[startupConfig.get("SITENAME", "default")]),
     deps=Depends(apiReadDeps),
     _forbid=Depends(forbidExtraQueryParams()),
 ):
-    """Render an Archify diagram of a candidate path."""
+    """Return the diagram of a candidate path."""
     checkSite(deps, sitename)
     try:
         req = PreviewRequest.model_validate(await _readJson(request, "application/json"))
@@ -571,25 +567,50 @@ async def previewArchify(
         return _problem(ex)
     except ValidationError as ex:
         return JSONResponse(status_code=422, content=validationProblem(ex), media_type=PROBLEM_TYPE)
-    return await _renderPath(deps, sitename, "preview", [(hop.node, hop.port) for hop in req.path], req.vlan_tag, req.view)
+    return _pathDiagram(deps, sitename, "preview", [(hop.node, hop.port) for hop in req.path], req.vlan_tag, req.view)
+
+
+@router.post(
+    "/{sitename}/topo/archify/preview",
+    summary="Preview a path diagram HTML (deprecated alias of /topo/graph/preview)",
+    description="Deprecated: serves the same diagram as /topo/graph/preview, as an HTML page.",
+    tags=["Intents"],
+    deprecated=True,
+    openapi_extra=_bodyDoc("application/json", 'Body {"path": [{"node", "port"}], "vlan_tag": 1-4094, "view": "full"|"graph"}.'),
+    responses={200: {"description": "Diagram HTML page", "content": {"text/html": {}}}, **DEFAULT_RESPONSES},
+)
+async def previewLegacy(
+    request: Request,
+    sitename: str = Path(..., description="The site name.", examples=[startupConfig.get("SITENAME", "default")]),
+    deps=Depends(apiReadDeps),
+    _forbid=Depends(forbidExtraQueryParams()),
+):
+    """Deprecated alias of the preview endpoint returning the viewer page."""
+    checkSite(deps, sitename)
+    try:
+        req = PreviewRequest.model_validate(await _readJson(request, "application/json"))
+    except IntentError as ex:
+        return _problem(ex)
+    except ValidationError as ex:
+        return JSONResponse(status_code=422, content=validationProblem(ex), media_type=PROBLEM_TYPE)
+    return _legacyPathHtml(deps, sitename, "preview", [(hop.node, hop.port) for hop in req.path], req.vlan_tag, req.view)
 
 
 @router.get(
-    "/{sitename}/intents/{intent_id}/archify",
-    summary="Get the Archify diagram of an intent",
-    description="Renders the stored resolved path of the intent as an Archify HTML diagram.",
+    "/{sitename}/intents/{intent_id}/diagram",
+    summary="Get the diagram of an intent",
+    description="Returns the stored resolved path of the intent as diagram JSON.",
     tags=["Intents"],
-    response_class=HTMLResponse,
-    responses={200: {"description": "Archify HTML diagram", "content": {"text/html": {}}}, **DEFAULT_RESPONSES},
+    responses={200: {"description": "Diagram JSON"}, **DEFAULT_RESPONSES},
 )
-async def getIntentArchify(
+async def getIntentDiagram(
     sitename: str = Path(..., description="The site name.", examples=[startupConfig.get("SITENAME", "default")]),
     intent_id: str = Path(..., max_length=255, description="The intent id."),
     view: Literal["full", "graph"] = Query("full", description="full: diagram with cards; graph: the diagram only."),
     deps=Depends(apiReadDeps),
     _forbid=Depends(forbidExtraQueryParams("view")),
 ):
-    """Render the diagram of a stored intent path."""
+    """Return the diagram of a stored intent path."""
     checkSite(deps, sitename)
     row = _getRow(deps["dbI"], sitename, intent_id)
     if row is None:
@@ -597,7 +618,7 @@ async def getIntentArchify(
     conns = json.loads(row["resolved"]).get("connections") or []
     if not conns:
         return _problem(IntentError(404, "path-unavailable", "Path unavailable", "The intent has no resolved path."))
-    return await _renderPath(deps, sitename, row["uid"], [(hop["node"], hop["port"]) for hop in conns[0]["path"]], conns[0]["vlan_tag"], view)
+    return _pathDiagram(deps, sitename, row["uid"], [(hop["node"], hop["port"]) for hop in conns[0]["path"]], conns[0]["vlan_tag"], view)
 
 
 # =========================================================
@@ -767,3 +788,29 @@ async def patchIntent(
     _persist(dbI, row["uid"], starttime=start, endtime=end, resolved=json.dumps(resolved), version=row["version"] + 1, history=json.dumps(history))
     final = _getRow(dbI, sitename, row["uid"])
     return _json(request, _record(deriveState(dbI, final, now), sitename), headers={"ETag": _etag(final)})
+
+
+@router.get(
+    "/{sitename}/intents/{intent_id}/archify",
+    summary="Get the intent diagram HTML (deprecated alias of /intents/{intent_id}/diagram)",
+    description="Deprecated: serves the stored intent path diagram as an HTML page.",
+    tags=["Intents"],
+    deprecated=True,
+    responses={200: {"description": "Diagram HTML page", "content": {"text/html": {}}}, **DEFAULT_RESPONSES},
+)
+async def getIntentLegacyHtml(
+    sitename: str = Path(..., description="The site name.", examples=[startupConfig.get("SITENAME", "default")]),
+    intent_id: str = Path(..., max_length=255, description="The intent id."),
+    view: Literal["full", "graph"] = Query("full", description="full: diagram with cards; graph: the diagram only."),
+    deps=Depends(apiReadDeps),
+    _forbid=Depends(forbidExtraQueryParams("view")),
+):
+    """Deprecated alias returning the viewer page for a stored intent path."""
+    checkSite(deps, sitename)
+    row = _getRow(deps["dbI"], sitename, intent_id)
+    if row is None:
+        return _problem(_notFound())
+    conns = json.loads(row["resolved"]).get("connections") or []
+    if not conns:
+        return _problem(IntentError(404, "path-unavailable", "Path unavailable", "The intent has no resolved path."))
+    return _legacyPathHtml(deps, sitename, row["uid"], [(hop["node"], hop["port"]) for hop in conns[0]["path"]], conns[0]["vlan_tag"], view)

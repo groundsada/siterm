@@ -10,7 +10,7 @@ Email                   : jbalcas (at) es (dot) net
 Date                    : 2025/07/14
 """
 
-import asyncio
+import json
 import os
 from typing import List, Literal, Optional
 
@@ -23,32 +23,22 @@ from SiteFE.REST.dependencies import (
     checkSite,
     forbidExtraQueryParams,
 )
-from SiteRMLibs.ArchifyTopology import (
-    ArchifyRenderError,
-    ArchifyUnavailable,
-    activePath,
-    activePaths,
-    buildDiagram,
-    renderDiagramHTML,
-    summarizeServiceStates,
-)
 from SiteRMLibs.MainUtilities import (
     evaldict,
     getFileContentAsJson,
     getstartupconfig,
     getUTCnow,
 )
+from SiteRMLibs.TopologyDiagram import (
+    activePath,
+    activePaths,
+    buildDiagram,
+    summarizeServiceStates,
+)
 
 router = APIRouter()
 
 startupConfig = getstartupconfig()
-
-# The rendered page runs its own scripts; force an opaque origin even if the URL is opened directly.
-ARCHIFY_HEADERS = {
-    "Content-Security-Policy": "sandbox allow-scripts allow-downloads",
-    "X-Content-Type-Options": "nosniff",
-    "Cache-Control": "no-store",
-}
 
 
 def loadTopology(deps, sitename):
@@ -182,40 +172,31 @@ async def gettopology(
 
 
 # =========================================================
-# /api/{sitename}/topo/archify
+# /api/{sitename}/topo/graph
 # =========================================================
 
 
 @router.get(
-    "/{sitename}/topo/archify",
-    summary="Get Topology as Archify diagram",
+    "/{sitename}/topo/graph",
+    summary="Get Topology as a diagram",
     description=(
-        "Renders the site topology as a self-contained Archify HTML diagram. "
+        "Returns the laid-out site topology (nodes, routed links, health marks, cards) as JSON for the React Flow viewer. "
         "Optional repeated `switch` and `server` query parameters limit the diagram to those devices; WAN peers follow their switches. "
         "`path` limits it to one active L2 connection; `view=graph` returns the diagram without the legend, health and link cards."
     ),
     tags=["Topology"],
-    response_class=HTMLResponse,
     responses={
         **{
-            200: {"description": "Archify HTML diagram", "content": {"text/html": {}}},
+            200: {"description": "Diagram JSON: title, subtitle, nodes, edges, marks, cards"},
             404: {
                 "description": "Topology file not found or no devices match the filters",
                 "content": {"application/json": {"example": {"detail": "Topology file not found for site"}}},
-            },
-            500: {
-                "description": "Archify rejected or failed to render the diagram",
-                "content": {"application/json": {"example": {"detail": "Archify failed to render topology: ..."}}},
-            },
-            503: {
-                "description": "Archify renderer is not installed",
-                "content": {"application/json": {"example": {"detail": "Archify renderer unavailable: ..."}}},
             },
         },
         **DEFAULT_RESPONSES,
     },
 )
-async def getarchify(
+async def gettopograph(
     sitename: str = Path(
         ...,
         description="The site name whose topology is requested.",
@@ -229,12 +210,17 @@ async def getarchify(
     _forbid=Depends(forbidExtraQueryParams("switch", "server", "path", "view")),
 ):
     """
-    Get topology rendered as an Archify HTML diagram.
+    Get the topology as diagram JSON.
 
     - **sitename**: The site name whose topology is requested.
     - **switch** / **server**: Optional device filters.
     - **path**: Optional active L2 connection id; **view**: full (default) or graph (diagram only).
     """
+    return siteDiagram(deps, sitename, switch, server, path, view)
+
+
+def siteDiagram(deps, sitename, switch, server, path, view):
+    """Build the diagram for one site, sharing the filters and 404s of both the JSON and legacy URL."""
     checkSite(deps, sitename)
     filters = {"switch": switch, "server": server}
     if path:
@@ -243,18 +229,76 @@ async def getarchify(
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Active connection '{path}' not found for site '{sitename}'")
     health = summarizeServiceStates(deps["dbI"].get("servicestates"), getUTCnow())
     diagram = buildDiagram(loadTopology(deps, sitename), sitename, filters, health, cards=view == "full")
-    if not diagram["ir"]["components"]:
+    if not diagram["nodes"]:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No topology devices match the selected filters for site '{sitename}'",
         )
-    try:
-        html = await asyncio.to_thread(renderDiagramHTML, diagram)
-    except ArchifyUnavailable as ex:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Archify renderer unavailable: {ex}") from ex
-    except ArchifyRenderError as ex:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Archify failed to render topology: {ex}") from ex
-    return HTMLResponse(content=html, headers=ARCHIFY_HEADERS)
+    return diagram
+
+
+def viewerHtml(diagram):
+    """Self-contained viewer page for legacy diagram URLs.
+
+    The graph JSON is embedded with < and > escaped, so device names and topology
+    content cannot close the script tag or inject markup into the page.
+    """
+    payload = json.dumps(diagram).replace("<", "\\u003c").replace(">", "\\u003e")
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f"<title>{json.dumps(diagram['title'])[1:-1].replace('<', '&lt;').replace('>', '&gt;')}</title>"
+        '<link rel="stylesheet" href="/assets/js/topology.bundle.css">'
+        "</head><body>"
+        '<div id="topo" class="topo-view"></div>'
+        f'<script type="application/json" id="siterm-diagram">{payload}</script>'
+        '<script src="/assets/js/topology.bundle.js"></script>'
+        '<script>SiteRMTopology.render(document.getElementById("topo"),JSON.parse(document.getElementById("siterm-diagram").textContent));</script>'
+        "</body></html>"
+    )
+
+
+# Kept so existing consumers (monitoring, bookmarks) do not break: the same viewer,
+# served on the historical URL, with deprecation headers pointing at /topo/graph.
+LEGACY_HEADERS = {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    # The viewer is our own code, but it needs its own origin for the fonts and the download.
+    "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads",
+    "Deprecation": "true",
+    "Sunset": "Wed, 17 Feb 2027 00:00:00 GMT",
+}
+
+
+def legacyHeaders(sitename):
+    """Deprecated-URL headers plus the successor-version link for this site."""
+    return {**LEGACY_HEADERS, "Link": f'</api/{sitename}/topo/graph>; rel="successor-version"'}
+
+
+# =========================================================
+# /api/{sitename}/topo/archify (deprecated alias)
+# =========================================================
+
+
+@router.get(
+    "/{sitename}/topo/archify",
+    summary="Get Topology diagram HTML (deprecated alias of /topo/graph)",
+    description="Deprecated: serves the same React Flow diagram as /topo/graph, as an HTML page, until the sunset date.",
+    tags=["Topology"],
+    deprecated=True,
+    responses={200: {"description": "Diagram HTML page", "content": {"text/html": {}}}, **DEFAULT_RESPONSES},
+)
+async def getlegacyhtml(
+    sitename: str = Path(..., description="The site name whose topology is requested.", examples=[startupConfig.get("SITENAME", "default")]),
+    switch: Optional[List[str]] = Query(None, description="Only include these switches (repeatable)."),
+    server: Optional[List[str]] = Query(None, description="Only include these servers (repeatable)."),
+    path: Optional[str] = Query(None, max_length=1024, description="Only show the devices and links of this active L2 connection id."),
+    view: Literal["full", "graph"] = Query("full", description="full: diagram with cards; graph: diagram only."),
+    deps=Depends(apiReadDeps),
+    _forbid=Depends(forbidExtraQueryParams("switch", "server", "path", "view")),
+):
+    """Deprecated alias: same filters as /topo/graph, returning the viewer page."""
+    diagram = siteDiagram(deps, sitename, switch, server, path, view)
+    return HTMLResponse(content=viewerHtml(diagram), headers=legacyHeaders(sitename))
 
 
 # =========================================================

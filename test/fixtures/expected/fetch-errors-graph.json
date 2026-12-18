@@ -1,0 +1,39 @@
+{
+  "fixture": "synthetic/fetch-errors.json",
+  "sitename": "fetch-errors",
+  "filters": {},
+  "health": null,
+  "cards": false,
+  "golden": {
+    "subtitle": "1 switch, 1 server, 0 WAN peers",
+    "nodes": {
+      "sw0": {
+        "pos": [60, 100],
+        "size": [140, 60],
+        "sublabel": "1 link"
+      },
+      "host0": {
+        "pos": [60, 310],
+        "size": [140, 60],
+        "sublabel": "1 link"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 130 160 L 130 310",
+            "cls": "s25g",
+            "width": 1.6,
+            "title": "host0:eth0 <-> sw0:Ethernet1 (25G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
+    ],
+    "marks": [],
+    "cards": []
+  }
+}

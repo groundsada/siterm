@@ -1,0 +1,86 @@
+{
+  "fixture": "synthetic/wan-portchannel.json",
+  "sitename": "wan-portchannel",
+  "filters": {},
+  "health": null,
+  "cards": false,
+  "golden": {
+    "subtitle": "1 switch, 1 server, 1 WAN peer",
+    "nodes": {
+      "wan0": {
+        "pos": [60, 100],
+        "size": [140, 60],
+        "sublabel": "3 links"
+      },
+      "sw0": {
+        "pos": [60, 310],
+        "size": [140, 60],
+        "sublabel": "4 links"
+      },
+      "host0": {
+        "pos": [60, 520],
+        "size": [140, 60],
+        "sublabel": "1 link"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 130 370 L 130 520",
+            "cls": "s25g",
+            "width": 1.6,
+            "title": "host0:eth0 <-> sw0:Ethernet1 (25G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e1",
+        "lines": [
+          {
+            "d": "M 136.5 160 L 136.5 310",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "sw0:Ethernet9 <-> wan0:Ethernet9 (400G, Ethernet9)",
+            "off": false
+          },
+          {
+            "d": "M 132.5 160 L 132.5 310",
+            "cls": "sdown",
+            "width": 1.8,
+            "title": "sw0:Ethernet9 <-> wan0:Ethernet10 (down, Ethernet9)",
+            "off": false
+          },
+          {
+            "d": "M 123.5 160 L 123.5 310",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "sw0:Ethernet9 <-> wan0:Eth1 (400G)",
+            "off": false
+          }
+        ],
+        "rings": [
+          {
+            "cx": 134.5,
+            "cy": 168.0,
+            "rx": 6.0,
+            "ry": 3.5,
+            "title": "Ethernet9: 1 x 400G, 1 x down"
+          },
+          {
+            "cx": 134.5,
+            "cy": 302.0,
+            "rx": 6.0,
+            "ry": 3.5,
+            "title": "Ethernet9: 1 x 400G, 1 x down"
+          }
+        ]
+      }
+    ],
+    "marks": [],
+    "cards": []
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "fixture": "synthetic/lag-member-down.json",
+  "sitename": "lag-member-down",
+  "filters": {
+    "switch": ["nope"],
+    "server": ["nope"]
+  },
+  "health": null,
+  "cards": true,
+  "golden": {
+    "subtitle": "0 switches, 0 servers, 0 WAN peers",
+    "nodes": {},
+    "edges": [],
+    "marks": [],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      }
+    ]
+  }
+}

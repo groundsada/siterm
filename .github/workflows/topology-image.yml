@@ -1,0 +1,67 @@
+name: "SiteRM frontend image (topology canary)"
+
+# Builds the frontend image for a branch of this fork and pushes it to GHCR.
+# Unlike dev-fe-image.yml this workflow only builds and pushes: it never triggers a deploy.
+
+on:
+  push:
+    branches: ["feature/archify-parity-react-flow"]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/groundsada/siterm-fe
+      BRANCH: ${{ github.ref_name }}
+      TAG: ${{ format('topology-parity-{0}', github.sha) }}
+      RELEASE: dev
+    steps:
+      - name: Checkout siterm-startup
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: sdn-sense/siterm-startup
+          path: siterm-startup
+          ref: master
+          persist-credentials: false
+
+      - name: Checkout the frontend image definition
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: groundsada/siterm
+          path: siterm
+          ref: ${{ env.BRANCH }}
+          persist-credentials: false
+
+      - name: Login to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push FE
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: siterm-startup/fe/container-build-files
+          file: siterm/.github/fe/Dockerfile.noarchify
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+          build-args: |
+            RELEASE=${{ env.RELEASE }}
+            GITORG=groundsada
+            GITREPO=siterm
+            GITBR=${{ env.BRANCH }}
+            GITBRANS=master
+
+      - name: Report the image
+        run: |
+          echo "${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
+          docker buildx imagetools inspect "${IMAGE}:${TAG}"
