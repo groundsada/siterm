@@ -149,9 +149,19 @@ const PresentIcon = () => (
     <path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
-const matches = (node, text) => {
-  const q = text.trim().toLowerCase();
-  return !q || node.label.toLowerCase().includes(q) || node.sublabel.toLowerCase().includes(q);
+const matches = (node, text, useRegex) => {
+  const q = text.trim();
+  if (!q) return true;
+  if (useRegex) {
+    try {
+      const pattern = new RegExp(q, "i");
+      return pattern.test(node.label) || pattern.test(node.sublabel);
+    } catch {
+      return true;
+    }
+  }
+  const lower = q.toLowerCase();
+  return node.label.toLowerCase().includes(lower) || node.sublabel.toLowerCase().includes(lower);
 };
 
 function bfsRoute(picks, neighbours) {
@@ -189,6 +199,8 @@ function Root({ diagram }) {
   const [baseZoom, setBaseZoom] = useState(1);
   const [canvas, setCanvas] = useState({ width: 0, height: 0 });
   const [focusTarget, setFocusTarget] = useState(null);
+  const [query, setQuery] = useState("");
+  const [useRegex, setUseRegex] = useState(false);
 
 
   const { neighbours, size, marks, byId, edgeEnds } = useMemo(() => {
@@ -236,6 +248,7 @@ function Root({ diagram }) {
     if (routeNodes) return routeNodes.has(id) ? 1 : 0.13;
     if (routePicks.length) return routePicks.includes(id) ? 1 : 0.13;
     if (routeMode) return 1;
+    if (query.trim()) return matches(byId.get(id), query, useRegex) ? 1 : 0.13;
     if (focused) return id === focused ? 1 : neighbours[focused]?.has(id) ? 0.62 : 0.13;
     return 1;
   }
@@ -383,7 +396,7 @@ function Root({ diagram }) {
       <NodeIndex diagram={diagram} focused={focused} onFocus={handleSearchSelect} />
       {dialog === "search" && (
         <Dialog title="Find a node" onClose={() => setDialog(null)}>
-          <SearchList diagram={diagram} onSelect={handleSearchSelect} />
+          <SearchList diagram={diagram} onSelect={handleSearchSelect} query={query} setQuery={setQuery} useRegex={useRegex} setUseRegex={setUseRegex} />
         </Dialog>
       )}
       {dialog === "help" && (
@@ -469,13 +482,16 @@ function Dialog({ title, onClose, children }) {
   );
 }
 
-function SearchList({ diagram, onSelect }) {
-  const [query, setQuery] = useState("");
+function SearchList({ diagram, onSelect, query, setQuery, useRegex, setUseRegex }) {
   return (
     <>
-      <input autoFocus className="siterm-search" placeholder="Search devices…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input autoFocus className="siterm-search" placeholder={useRegex ? "Regular expression…" : "Search devices…"} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <label className="siterm-regex">
+        <input type="checkbox" checked={useRegex} onChange={(e) => setUseRegex(e.target.checked)} />
+        Regular expression
+      </label>
       <ul className="siterm-results">
-        {diagram.nodes.filter((n) => matches(n, query)).slice(0, 14).map((n) => (
+        {diagram.nodes.filter((n) => matches(n, query, useRegex)).slice(0, 14).map((n) => (
           <li key={n.id}>
             <button type="button" onClick={() => onSelect(n.id)}>
               <span className={`node-outline-dot c-${n.type}`} />
@@ -543,13 +559,21 @@ function NodeIndex({ diagram, focused, onFocus }) {
 }
 
 const roots = new WeakMap();
+const render = (el, diagram) => {
+  if (!roots.has(el)) roots.set(el, createRoot(el));
+  roots.get(el).render(<Root key={`${diagram.title}-${diagram.nodes.length}-${diagram.edges.length}`} diagram={diagram} />);
+};
+
 window.SiteRMTopology = {
-  render(el, diagram) {
-    if (!roots.has(el)) roots.set(el, createRoot(el));
-    roots.get(el).render(<Root key={`${diagram.title}-${diagram.nodes.length}-${diagram.edges.length}`} diagram={diagram} />);
-  },
+  render,
   clear(el) {
     roots.get(el)?.unmount();
     roots.delete(el);
+  },
+  // A Grafana panel posts the diagram it fetched from the datasource proxy into this frame.
+  receive(data, el) {
+    if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) return false;
+    render(el || document.getElementById("topo"), data);
+    return true;
   },
 };

@@ -6,6 +6,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
+BROWSER="$HERE/../browser"
 UI="$(dirname "$HERE")"
 CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || echo "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")}"
 PORT="${PORT:-8791}"
@@ -25,7 +26,7 @@ trap 'rm -rf "$WORK"; kill "${SERVER_PID:-0}" 2>/dev/null || true' EXIT
 cp "$UI/../html/assets/js/topology.bundle.js" "$UI/../html/assets/js/topology.bundle.css" "$WORK/"
 mkdir -p "$WORK/assets/fonts"
 cp "$UI/../html/assets/fonts/"*.woff2 "$WORK/assets/fonts/" 2>/dev/null || true
-cp "$HERE/interaction.js" "$WORK/"
+cp "$BROWSER/interaction.js" "$WORK/"
 cat > "$WORK/page.html" <<'HTML'
 <!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="topology.bundle.css">

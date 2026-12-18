@@ -220,6 +220,7 @@
 .siterm-results li button { display: flex; align-items: center; gap: 0.5rem; width: 100%; background: none; border: 0;
   color: var(--text); text-align: left; padding: 0.3rem 0; cursor: pointer; font-size: 0.8125rem; }
 .siterm-results small { margin-left: auto; color: var(--text-faint); }
+.siterm-regex { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.75rem; color: var(--text-muted); }
 .siterm-help li { margin-bottom: 0.45rem; line-height: 1.5; color: var(--text-muted); }
 
 .topo-view { margin-top: 12px; }
