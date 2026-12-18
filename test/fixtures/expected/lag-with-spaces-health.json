@@ -1,168 +1,146 @@
 {
- "fixture": "synthetic/lag-with-spaces.json",
- "sitename": "lag-with-spaces",
- "filters": {},
- "health": {
-  "frontend": [
-   {
-    "service": "SiteRM-FE",
-    "state": "OK",
-    "detail": ""
-   },
-   {
-    "service": "SNMPMonitor",
-    "state": "WARNING",
-    "detail": "slow"
-   }
-  ],
-  "hosts": {
-   "host0": [
-    {
-     "service": "Agent",
-     "state": "FAILED",
-     "detail": "unit test failure"
+  "fixture": "synthetic/lag-with-spaces.json",
+  "sitename": "lag-with-spaces",
+  "filters": {},
+  "health": {
+    "frontend": [
+      {
+        "service": "SiteRM-FE",
+        "state": "OK",
+        "detail": ""
+      },
+      {
+        "service": "SNMPMonitor",
+        "state": "WARNING",
+        "detail": "slow"
+      }
+    ],
+    "hosts": {
+      "host0": [
+        {
+          "service": "Agent",
+          "state": "FAILED",
+          "detail": "unit test failure"
+        }
+      ],
+      "ghost-host": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ]
     }
-   ],
-   "ghost-host": [
-    {
-     "service": "Agent",
-     "state": "OK",
-     "detail": ""
-    }
-   ]
-  }
- },
- "cards": true,
- "golden": {
-  "subtitle": "1 switch, 1 server, 0 WAN peers; frontend WARNING",
-  "nodes": {
-   "sw0": {
-    "pos": [
-     60,
-     100
-    ],
-    "size": [
-     140,
-     60
-    ],
-    "sublabel": "3 links"
-   },
-   "host0": {
-    "pos": [
-     60,
-     310
-    ],
-    "size": [
-     140,
-     60
-    ],
-    "sublabel": "3 links, agent FAILED"
-   }
   },
-  "edges": [
-   {
-    "id": "e0",
-    "lines": [
-     {
-      "d": "M 134 160 L 134 310",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "host0:eth 0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
-      "off": false
-     },
-     {
-      "d": "M 130 160 L 130 310",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "host0:eth 1 <-> sw0:Ethernet 2 (100G, Po1, bond0)",
-      "off": false
-     },
-     {
-      "d": "M 126 160 L 126 310",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "host0:eth 2 <-> sw0:Ethernet3/1 (100G, Po1, bond0)",
-      "off": false
-     }
+  "cards": true,
+  "golden": {
+    "subtitle": "1 switch, 1 server, 0 WAN peers; frontend WARNING",
+    "nodes": {
+      "sw0": {
+        "pos": [60, 100],
+        "size": [140, 60],
+        "sublabel": "3 links"
+      },
+      "host0": {
+        "pos": [60, 310],
+        "size": [140, 60],
+        "sublabel": "3 links, agent FAILED"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 134 160 L 134 310",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "host0:eth 0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
+            "off": false
+          },
+          {
+            "d": "M 130 160 L 130 310",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "host0:eth 1 <-> sw0:Ethernet 2 (100G, Po1, bond0)",
+            "off": false
+          },
+          {
+            "d": "M 126 160 L 126 310",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "host0:eth 2 <-> sw0:Ethernet3/1 (100G, Po1, bond0)",
+            "off": false
+          }
+        ],
+        "rings": [
+          {
+            "cx": 130.0,
+            "cy": 168.0,
+            "rx": 8.0,
+            "ry": 3.5,
+            "title": "Po1: 3 x 100G"
+          },
+          {
+            "cx": 130.0,
+            "cy": 302.0,
+            "rx": 8.0,
+            "ry": 3.5,
+            "title": "bond0: 3 x 100G"
+          }
+        ]
+      }
     ],
-    "rings": [
-     {
-      "cx": 130.0,
-      "cy": 168.0,
-      "rx": 8.0,
-      "ry": 3.5,
-      "title": "Po1: 3 x 100G"
-     },
-     {
-      "cx": 130.0,
-      "cy": 302.0,
-      "rx": 8.0,
-      "ry": 3.5,
-      "title": "bond0: 3 x 100G"
-     }
+    "marks": [
+      {
+        "id": "server0",
+        "state": "FAILED",
+        "title": "host0: Agent FAILED - unit test failure",
+        "x": 190,
+        "y": 320
+      }
+    ],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Node health",
+        "items": ["OK", "UNKNOWN (no recent report)", "WARNING", "FAILED"]
+      },
+      {
+        "dot": "amber",
+        "title": "Frontend services",
+        "items": ["SiteRM-FE: OK", "SNMPMonitor: WARNING - slow"]
+      },
+      {
+        "dot": "rose",
+        "title": "Device issues",
+        "items": ["host0: Agent FAILED - unit test failure"]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": [
+          "host0:eth 0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
+          "host0:eth 1 <-> sw0:Ethernet 2 (100G, Po1, bond0)",
+          "host0:eth 2 <-> sw0:Ethernet3/1 (100G, Po1, bond0)"
+        ]
+      }
     ]
-   }
-  ],
-  "marks": [
-   {
-    "id": "server0",
-    "state": "FAILED",
-    "title": "host0: Agent FAILED - unit test failure",
-    "x": 190,
-    "y": 320
-   }
-  ],
-  "cards": [
-   {
-    "dot": "slate",
-    "title": "Link speed",
-    "items": [
-     "<=10G",
-     "25G",
-     "40-50G",
-     "100G",
-     "200G",
-     "400G",
-     "800G+",
-     "unknown",
-     "down",
-     "port-channel (ring)"
-    ]
-   },
-   {
-    "dot": "slate",
-    "title": "Node health",
-    "items": [
-     "OK",
-     "UNKNOWN (no recent report)",
-     "WARNING",
-     "FAILED"
-    ]
-   },
-   {
-    "dot": "amber",
-    "title": "Frontend services",
-    "items": [
-     "SiteRM-FE: OK",
-     "SNMPMonitor: WARNING - slow"
-    ]
-   },
-   {
-    "dot": "rose",
-    "title": "Device issues",
-    "items": [
-     "host0: Agent FAILED - unit test failure"
-    ]
-   },
-   {
-    "dot": "slate",
-    "title": "Links",
-    "items": [
-     "host0:eth 0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
-     "host0:eth 1 <-> sw0:Ethernet 2 (100G, Po1, bond0)",
-     "host0:eth 2 <-> sw0:Ethernet3/1 (100G, Po1, bond0)"
-    ]
-   }
-  ]
- }
+  }
 }

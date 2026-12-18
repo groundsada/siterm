@@ -1,458 +1,378 @@
 {
- "fixture": "topologies/NRM_CENIC_LA.json",
- "sitename": "NRM_CENIC_LA",
- "filters": {
-  "switch": [
-   "aristaeos_s0"
-  ],
-  "server": []
- },
- "health": null,
- "cards": true,
- "golden": {
-  "subtitle": "1 switch, 0 servers, 12 WAN peers",
-  "nodes": {
-   "wan1": {
-    "pos": [
-     60,
-     100
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "dellos10_s0:Port-channel_102"
-   },
-   "wan10": {
-    "pos": [
-     326,
-     100
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "pw-losa2-1:Arista-400G"
-   },
-   "wan11": {
-    "pos": [
-     592,
-     100
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "edgecore_s0:Ethernet232"
-   },
-   "wan12": {
-    "pos": [
-     858,
-     100
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "2_1_c4_1:+"
-   },
-   "wan2": {
-    "pos": [
-     1124,
-     100
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "oasis:Pc502"
-   },
-   "wan3": {
-    "pos": [
-     1390,
-     100
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "losa4-pw-agg-01:losa4-sc22-sw-1"
-   },
-   "wan4": {
-    "pos": [
-     1656,
-     100
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "node+LOSA:port+ResearchNet-400G-LOSA"
-   },
-   "wan5": {
-    "pos": [
-     1922,
-     100
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "edgecore_s0:Ethernet208"
-   },
-   "wan6": {
-    "pos": [
-     592,
-     260
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "edgecore_s0:Ethernet216"
-   },
-   "wan7": {
-    "pos": [
-     858,
-     260
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "edgecore_s0:Ethernet224"
-   },
-   "wan8": {
-    "pos": [
-     1124,
-     260
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "core1:HundredGigE0_0_0_12"
-   },
-   "wan9": {
-    "pos": [
-     1390,
-     260
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "core1:HundredGigE0_0_0_13"
-   },
-   "aristaeos_s0": {
-    "pos": [
-     858,
-     470
-    ],
-    "size": [
-     206,
-     60
-    ],
-    "sublabel": "17 links"
-   }
+  "fixture": "topologies/NRM_CENIC_LA.json",
+  "sitename": "NRM_CENIC_LA",
+  "filters": {
+    "switch": ["aristaeos_s0"],
+    "server": []
   },
-  "edges": [
-   {
-    "id": "e0",
-    "lines": [
-     {
-      "d": "M 167 160 L 167 185 Q 167 191 173 191 L 817 191 Q 823 191 823 197 L 823 367 Q 823 373 829 373 L 890 373 Q 896 373 896 379 L 896 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet29/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
-      "off": false
-     },
-     {
-      "d": "M 163 160 L 163 189 Q 163 195 169 195 L 813 195 Q 819 195 819 201 L 819 371 Q 819 377 825 377 L 886 377 Q 892 377 892 383 L 892 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet30/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
-      "off": false
-     },
-     {
-      "d": "M 159 160 L 159 193 Q 159 199 165 199 L 809 199 Q 815 199 815 205 L 815 375 Q 815 381 821 381 L 882 381 Q 888 381 888 387 L 888 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet31/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
-      "off": false
-     }
+  "health": null,
+  "cards": true,
+  "golden": {
+    "subtitle": "1 switch, 0 servers, 12 WAN peers",
+    "nodes": {
+      "wan1": {
+        "pos": [60, 100],
+        "size": [206, 60],
+        "sublabel": "dellos10_s0:Port-channel_102"
+      },
+      "wan10": {
+        "pos": [326, 100],
+        "size": [206, 60],
+        "sublabel": "pw-losa2-1:Arista-400G"
+      },
+      "wan11": {
+        "pos": [592, 100],
+        "size": [206, 60],
+        "sublabel": "edgecore_s0:Ethernet232"
+      },
+      "wan12": {
+        "pos": [858, 100],
+        "size": [206, 60],
+        "sublabel": "2_1_c4_1:+"
+      },
+      "wan2": {
+        "pos": [1124, 100],
+        "size": [206, 60],
+        "sublabel": "oasis:Pc502"
+      },
+      "wan3": {
+        "pos": [1390, 100],
+        "size": [206, 60],
+        "sublabel": "losa4-pw-agg-01:losa4-sc22-sw-1"
+      },
+      "wan4": {
+        "pos": [1656, 100],
+        "size": [206, 60],
+        "sublabel": "node+LOSA:port+ResearchNet-400G-LOSA"
+      },
+      "wan5": {
+        "pos": [1922, 100],
+        "size": [206, 60],
+        "sublabel": "edgecore_s0:Ethernet208"
+      },
+      "wan6": {
+        "pos": [592, 260],
+        "size": [206, 60],
+        "sublabel": "edgecore_s0:Ethernet216"
+      },
+      "wan7": {
+        "pos": [858, 260],
+        "size": [206, 60],
+        "sublabel": "edgecore_s0:Ethernet224"
+      },
+      "wan8": {
+        "pos": [1124, 260],
+        "size": [206, 60],
+        "sublabel": "core1:HundredGigE0_0_0_12"
+      },
+      "wan9": {
+        "pos": [1390, 260],
+        "size": [206, 60],
+        "sublabel": "core1:HundredGigE0_0_0_13"
+      },
+      "aristaeos_s0": {
+        "pos": [858, 470],
+        "size": [206, 60],
+        "sublabel": "17 links"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 167 160 L 167 185 Q 167 191 173 191 L 817 191 Q 823 191 823 197 L 823 367 Q 823 373 829 373 L 890 373 Q 896 373 896 379 L 896 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet29/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
+            "off": false
+          },
+          {
+            "d": "M 163 160 L 163 189 Q 163 195 169 195 L 813 195 Q 819 195 819 201 L 819 371 Q 819 377 825 377 L 886 377 Q 892 377 892 383 L 892 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet30/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
+            "off": false
+          },
+          {
+            "d": "M 159 160 L 159 193 Q 159 199 165 199 L 809 199 Q 815 199 815 205 L 815 375 Q 815 381 821 381 L 882 381 Q 888 381 888 387 L 888 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet31/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
+            "off": false
+          }
+        ],
+        "rings": [
+          {
+            "cx": 163.0,
+            "cy": 168.0,
+            "rx": 8.0,
+            "ry": 3.5,
+            "title": "Port-channel_102: 3 x 100G"
+          },
+          {
+            "cx": 892.0,
+            "cy": 462.0,
+            "rx": 8.0,
+            "ry": 3.5,
+            "title": "Port-Channel501: 3 x 100G"
+          }
+        ]
+      },
+      {
+        "id": "e1",
+        "lines": [
+          {
+            "d": "M 429 160 L 429 179 Q 429 185 435 185 L 823 185 Q 829 185 829 191 L 829 361 Q 829 367 835 367 L 904 367 Q 910 367 910 373 L 910 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet11/1 <-> wan10:Arista-400G (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e2",
+        "lines": [
+          {
+            "d": "M 695 160 L 695 173 Q 695 179 701 179 L 829 179 Q 835 179 835 185 L 835 355 Q 835 361 841 361 L 918 361 Q 924 361 924 367 L 924 470",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "aristaeos_s0:Ethernet12/1 <-> wan11:Ethernet232 (400G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e3",
+        "lines": [
+          {
+            "d": "M 961 160 L 961 199 Q 961 205 955 205 L 847 205 Q 841 205 841 211 L 841 349 Q 841 355 847 355 L 932 355 Q 938 355 938 361 L 938 470",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "aristaeos_s0:Ethernet13/1 <-> wan12:+ (400G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e4",
+        "lines": [
+          {
+            "d": "M 1231 160 L 1231 213 Q 1231 219 1225 219 L 1093 219 Q 1087 219 1087 225 L 1087 395 Q 1087 401 1081 401 L 980 401 Q 974 401 974 407 L 974 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet26/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
+            "off": false
+          },
+          {
+            "d": "M 1227 160 L 1227 209 Q 1227 215 1221 215 L 1089 215 Q 1083 215 1083 221 L 1083 391 Q 1083 397 1077 397 L 976 397 Q 970 397 970 403 L 970 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet27/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
+            "off": false
+          },
+          {
+            "d": "M 1223 160 L 1223 205 Q 1223 211 1217 211 L 1085 211 Q 1079 211 1079 217 L 1079 387 Q 1079 393 1073 393 L 972 393 Q 966 393 966 399 L 966 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet28/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
+            "off": false
+          }
+        ],
+        "rings": [
+          {
+            "cx": 1227.0,
+            "cy": 168.0,
+            "rx": 8.0,
+            "ry": 3.5,
+            "title": "Pc502: 3 x 100G"
+          },
+          {
+            "cx": 970.0,
+            "cy": 462.0,
+            "rx": 8.0,
+            "ry": 3.5,
+            "title": "Port-Channel502: 3 x 100G"
+          }
+        ]
+      },
+      {
+        "id": "e5",
+        "lines": [
+          {
+            "d": "M 1495 160 L 1495 223 Q 1495 229 1489 229 L 1103 229 Q 1097 229 1097 235 L 1097 405 Q 1097 411 1091 411 L 998 411 Q 992 411 992 417 L 992 470",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "aristaeos_s0:Ethernet14/1 <-> wan3:losa4-sc22-sw-1 (400G, Port-Channel503, losa4-sc22-sw-1)",
+            "off": false
+          },
+          {
+            "d": "M 1491 160 L 1491 219 Q 1491 225 1485 225 L 1099 225 Q 1093 225 1093 231 L 1093 401 Q 1093 407 1087 407 L 994 407 Q 988 407 988 413 L 988 470",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "aristaeos_s0:Ethernet15/1 <-> wan3:losa4-sc22-sw-1 (400G, Port-Channel503, losa4-sc22-sw-1)",
+            "off": false
+          }
+        ],
+        "rings": [
+          {
+            "cx": 1493.0,
+            "cy": 168.0,
+            "rx": 6.0,
+            "ry": 3.5,
+            "title": "losa4-sc22-sw-1: 2 x 400G"
+          },
+          {
+            "cx": 990.0,
+            "cy": 462.0,
+            "rx": 6.0,
+            "ry": 3.5,
+            "title": "Port-Channel503: 2 x 400G"
+          }
+        ]
+      },
+      {
+        "id": "e6",
+        "lines": [
+          {
+            "d": "M 1759 160 L 1759 229 Q 1759 235 1753 235 L 1109 235 Q 1103 235 1103 241 L 1103 411 Q 1103 417 1097 417 L 1012 417 Q 1006 417 1006 423 L 1006 470",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "aristaeos_s0:Ethernet1/1 <-> wan4:port+ResearchNet-400G-LOSA (400G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e7",
+        "lines": [
+          {
+            "d": "M 2025 160 L 2025 235 Q 2025 241 2019 241 L 1115 241 Q 1109 241 1109 247 L 1109 417 Q 1109 423 1103 423 L 1026 423 Q 1020 423 1020 429 L 1020 470",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "aristaeos_s0:Ethernet4/1 <-> wan5:Ethernet208 (400G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e8",
+        "lines": [
+          {
+            "d": "M 695 320 L 695 381 Q 695 387 701 387 L 868 387 Q 874 387 874 393 L 874 470",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "aristaeos_s0:Ethernet5/1 <-> wan6:Ethernet216 (400G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e9",
+        "lines": [
+          {
+            "d": "M 952 320 L 952 470",
+            "cls": "s400g",
+            "width": 2.8,
+            "title": "aristaeos_s0:Ethernet6/1 <-> wan7:Ethernet224 (400G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e10",
+        "lines": [
+          {
+            "d": "M 1227 320 L 1227 423 Q 1227 429 1221 429 L 1040 429 Q 1034 429 1034 435 L 1034 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet9/1 <-> wan8:HundredGigE0_0_0_12 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e11",
+        "lines": [
+          {
+            "d": "M 1493 320 L 1493 429 Q 1493 435 1487 435 L 1054 435 Q 1048 435 1048 441 L 1048 470",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "aristaeos_s0:Ethernet10/1 <-> wan9:HundredGigE0_0_0_13 (100G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
     ],
-    "rings": [
-     {
-      "cx": 163.0,
-      "cy": 168.0,
-      "rx": 8.0,
-      "ry": 3.5,
-      "title": "Port-channel_102: 3 x 100G"
-     },
-     {
-      "cx": 892.0,
-      "cy": 462.0,
-      "rx": 8.0,
-      "ry": 3.5,
-      "title": "Port-Channel501: 3 x 100G"
-     }
+    "marks": [],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": [
+          "aristaeos_s0:Ethernet1/1 <-> wan4:port+ResearchNet-400G-LOSA (400G)",
+          "aristaeos_s0:Ethernet4/1 <-> wan5:Ethernet208 (400G)",
+          "aristaeos_s0:Ethernet5/1 <-> wan6:Ethernet216 (400G)",
+          "aristaeos_s0:Ethernet6/1 <-> wan7:Ethernet224 (400G)",
+          "aristaeos_s0:Ethernet9/1 <-> wan8:HundredGigE0_0_0_12 (100G)",
+          "aristaeos_s0:Ethernet10/1 <-> wan9:HundredGigE0_0_0_13 (100G)",
+          "aristaeos_s0:Ethernet11/1 <-> wan10:Arista-400G (100G)",
+          "aristaeos_s0:Ethernet12/1 <-> wan11:Ethernet232 (400G)",
+          "aristaeos_s0:Ethernet13/1 <-> wan12:+ (400G)",
+          "aristaeos_s0:Ethernet14/1 <-> wan3:losa4-sc22-sw-1 (400G, Port-Channel503, losa4-sc22-sw-1)",
+          "aristaeos_s0:Ethernet15/1 <-> wan3:losa4-sc22-sw-1 (400G, Port-Channel503, losa4-sc22-sw-1)",
+          "aristaeos_s0:Ethernet26/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
+          "aristaeos_s0:Ethernet27/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
+          "aristaeos_s0:Ethernet28/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
+          "aristaeos_s0:Ethernet29/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
+          "aristaeos_s0:Ethernet30/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
+          "aristaeos_s0:Ethernet31/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)"
+        ]
+      },
+      {
+        "dot": "amber",
+        "title": "WAN peers",
+        "items": [
+          "wan1: urn:ogf:network:tier2.ultralight.org:2024:dellos10_s0:Port-channel_102",
+          "wan10: urn:ogf:network:lsanca.pacificwave.net:2016:pw-losa2-1:Arista-400G",
+          "wan11: urn:ogf:network:tier2.ultralight.org:2024:edgecore_s0:Ethernet232",
+          "wan12: urn:ogf:network:es.net:2013::losa-cr6:2_1_c4_1:+",
+          "wan2: urn:ogf:network:sense-oasis-nrp-nautilus.io:2020:oasis:Pc502",
+          "wan3: urn:ogf:network:lsanca.pacificwave.net:2016:losa4-pw-agg-01:losa4-sc22-sw-1",
+          "wan4: urn:ogf:network:stack-fabric:2024:topology:node+LOSA:port+ResearchNet-400G-LOSA",
+          "wan5: urn:ogf:network:tier2.ultralight.org:2024:edgecore_s0:Ethernet208",
+          "wan6: urn:ogf:network:tier2.ultralight.org:2024:edgecore_s0:Ethernet216",
+          "wan7: urn:ogf:network:tier2.ultralight.org:2024:edgecore_s0:Ethernet224",
+          "wan8: urn:ogf:network:core1.losa.net.internet2.edu:2016:core1:HundredGigE0_0_0_12",
+          "wan9: urn:ogf:network:core1.losa.net.internet2.edu:2016:core1:HundredGigE0_0_0_13"
+        ]
+      }
     ]
-   },
-   {
-    "id": "e1",
-    "lines": [
-     {
-      "d": "M 429 160 L 429 179 Q 429 185 435 185 L 823 185 Q 829 185 829 191 L 829 361 Q 829 367 835 367 L 904 367 Q 910 367 910 373 L 910 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet11/1 <-> wan10:Arista-400G (100G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e2",
-    "lines": [
-     {
-      "d": "M 695 160 L 695 173 Q 695 179 701 179 L 829 179 Q 835 179 835 185 L 835 355 Q 835 361 841 361 L 918 361 Q 924 361 924 367 L 924 470",
-      "cls": "s400g",
-      "width": 2.8,
-      "title": "aristaeos_s0:Ethernet12/1 <-> wan11:Ethernet232 (400G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e3",
-    "lines": [
-     {
-      "d": "M 961 160 L 961 199 Q 961 205 955 205 L 847 205 Q 841 205 841 211 L 841 349 Q 841 355 847 355 L 932 355 Q 938 355 938 361 L 938 470",
-      "cls": "s400g",
-      "width": 2.8,
-      "title": "aristaeos_s0:Ethernet13/1 <-> wan12:+ (400G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e4",
-    "lines": [
-     {
-      "d": "M 1231 160 L 1231 213 Q 1231 219 1225 219 L 1093 219 Q 1087 219 1087 225 L 1087 395 Q 1087 401 1081 401 L 980 401 Q 974 401 974 407 L 974 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet26/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
-      "off": false
-     },
-     {
-      "d": "M 1227 160 L 1227 209 Q 1227 215 1221 215 L 1089 215 Q 1083 215 1083 221 L 1083 391 Q 1083 397 1077 397 L 976 397 Q 970 397 970 403 L 970 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet27/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
-      "off": false
-     },
-     {
-      "d": "M 1223 160 L 1223 205 Q 1223 211 1217 211 L 1085 211 Q 1079 211 1079 217 L 1079 387 Q 1079 393 1073 393 L 972 393 Q 966 393 966 399 L 966 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet28/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
-      "off": false
-     }
-    ],
-    "rings": [
-     {
-      "cx": 1227.0,
-      "cy": 168.0,
-      "rx": 8.0,
-      "ry": 3.5,
-      "title": "Pc502: 3 x 100G"
-     },
-     {
-      "cx": 970.0,
-      "cy": 462.0,
-      "rx": 8.0,
-      "ry": 3.5,
-      "title": "Port-Channel502: 3 x 100G"
-     }
-    ]
-   },
-   {
-    "id": "e5",
-    "lines": [
-     {
-      "d": "M 1495 160 L 1495 223 Q 1495 229 1489 229 L 1103 229 Q 1097 229 1097 235 L 1097 405 Q 1097 411 1091 411 L 998 411 Q 992 411 992 417 L 992 470",
-      "cls": "s400g",
-      "width": 2.8,
-      "title": "aristaeos_s0:Ethernet14/1 <-> wan3:losa4-sc22-sw-1 (400G, Port-Channel503, losa4-sc22-sw-1)",
-      "off": false
-     },
-     {
-      "d": "M 1491 160 L 1491 219 Q 1491 225 1485 225 L 1099 225 Q 1093 225 1093 231 L 1093 401 Q 1093 407 1087 407 L 994 407 Q 988 407 988 413 L 988 470",
-      "cls": "s400g",
-      "width": 2.8,
-      "title": "aristaeos_s0:Ethernet15/1 <-> wan3:losa4-sc22-sw-1 (400G, Port-Channel503, losa4-sc22-sw-1)",
-      "off": false
-     }
-    ],
-    "rings": [
-     {
-      "cx": 1493.0,
-      "cy": 168.0,
-      "rx": 6.0,
-      "ry": 3.5,
-      "title": "losa4-sc22-sw-1: 2 x 400G"
-     },
-     {
-      "cx": 990.0,
-      "cy": 462.0,
-      "rx": 6.0,
-      "ry": 3.5,
-      "title": "Port-Channel503: 2 x 400G"
-     }
-    ]
-   },
-   {
-    "id": "e6",
-    "lines": [
-     {
-      "d": "M 1759 160 L 1759 229 Q 1759 235 1753 235 L 1109 235 Q 1103 235 1103 241 L 1103 411 Q 1103 417 1097 417 L 1012 417 Q 1006 417 1006 423 L 1006 470",
-      "cls": "s400g",
-      "width": 2.8,
-      "title": "aristaeos_s0:Ethernet1/1 <-> wan4:port+ResearchNet-400G-LOSA (400G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e7",
-    "lines": [
-     {
-      "d": "M 2025 160 L 2025 235 Q 2025 241 2019 241 L 1115 241 Q 1109 241 1109 247 L 1109 417 Q 1109 423 1103 423 L 1026 423 Q 1020 423 1020 429 L 1020 470",
-      "cls": "s400g",
-      "width": 2.8,
-      "title": "aristaeos_s0:Ethernet4/1 <-> wan5:Ethernet208 (400G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e8",
-    "lines": [
-     {
-      "d": "M 695 320 L 695 381 Q 695 387 701 387 L 868 387 Q 874 387 874 393 L 874 470",
-      "cls": "s400g",
-      "width": 2.8,
-      "title": "aristaeos_s0:Ethernet5/1 <-> wan6:Ethernet216 (400G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e9",
-    "lines": [
-     {
-      "d": "M 952 320 L 952 470",
-      "cls": "s400g",
-      "width": 2.8,
-      "title": "aristaeos_s0:Ethernet6/1 <-> wan7:Ethernet224 (400G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e10",
-    "lines": [
-     {
-      "d": "M 1227 320 L 1227 423 Q 1227 429 1221 429 L 1040 429 Q 1034 429 1034 435 L 1034 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet9/1 <-> wan8:HundredGigE0_0_0_12 (100G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e11",
-    "lines": [
-     {
-      "d": "M 1493 320 L 1493 429 Q 1493 435 1487 435 L 1054 435 Q 1048 435 1048 441 L 1048 470",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "aristaeos_s0:Ethernet10/1 <-> wan9:HundredGigE0_0_0_13 (100G)",
-      "off": false
-     }
-    ],
-    "rings": []
-   }
-  ],
-  "marks": [],
-  "cards": [
-   {
-    "dot": "slate",
-    "title": "Link speed",
-    "items": [
-     "<=10G",
-     "25G",
-     "40-50G",
-     "100G",
-     "200G",
-     "400G",
-     "800G+",
-     "unknown",
-     "down",
-     "port-channel (ring)"
-    ]
-   },
-   {
-    "dot": "slate",
-    "title": "Links",
-    "items": [
-     "aristaeos_s0:Ethernet1/1 <-> wan4:port+ResearchNet-400G-LOSA (400G)",
-     "aristaeos_s0:Ethernet4/1 <-> wan5:Ethernet208 (400G)",
-     "aristaeos_s0:Ethernet5/1 <-> wan6:Ethernet216 (400G)",
-     "aristaeos_s0:Ethernet6/1 <-> wan7:Ethernet224 (400G)",
-     "aristaeos_s0:Ethernet9/1 <-> wan8:HundredGigE0_0_0_12 (100G)",
-     "aristaeos_s0:Ethernet10/1 <-> wan9:HundredGigE0_0_0_13 (100G)",
-     "aristaeos_s0:Ethernet11/1 <-> wan10:Arista-400G (100G)",
-     "aristaeos_s0:Ethernet12/1 <-> wan11:Ethernet232 (400G)",
-     "aristaeos_s0:Ethernet13/1 <-> wan12:+ (400G)",
-     "aristaeos_s0:Ethernet14/1 <-> wan3:losa4-sc22-sw-1 (400G, Port-Channel503, losa4-sc22-sw-1)",
-     "aristaeos_s0:Ethernet15/1 <-> wan3:losa4-sc22-sw-1 (400G, Port-Channel503, losa4-sc22-sw-1)",
-     "aristaeos_s0:Ethernet26/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
-     "aristaeos_s0:Ethernet27/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
-     "aristaeos_s0:Ethernet28/1 <-> wan2:Pc502 (100G, Pc502, Port-Channel502)",
-     "aristaeos_s0:Ethernet29/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
-     "aristaeos_s0:Ethernet30/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)",
-     "aristaeos_s0:Ethernet31/1 <-> wan1:Port-channel_102 (100G, Port-Channel501, Port-channel_102)"
-    ]
-   },
-   {
-    "dot": "amber",
-    "title": "WAN peers",
-    "items": [
-     "wan1: urn:ogf:network:tier2.ultralight.org:2024:dellos10_s0:Port-channel_102",
-     "wan10: urn:ogf:network:lsanca.pacificwave.net:2016:pw-losa2-1:Arista-400G",
-     "wan11: urn:ogf:network:tier2.ultralight.org:2024:edgecore_s0:Ethernet232",
-     "wan12: urn:ogf:network:es.net:2013::losa-cr6:2_1_c4_1:+",
-     "wan2: urn:ogf:network:sense-oasis-nrp-nautilus.io:2020:oasis:Pc502",
-     "wan3: urn:ogf:network:lsanca.pacificwave.net:2016:losa4-pw-agg-01:losa4-sc22-sw-1",
-     "wan4: urn:ogf:network:stack-fabric:2024:topology:node+LOSA:port+ResearchNet-400G-LOSA",
-     "wan5: urn:ogf:network:tier2.ultralight.org:2024:edgecore_s0:Ethernet208",
-     "wan6: urn:ogf:network:tier2.ultralight.org:2024:edgecore_s0:Ethernet216",
-     "wan7: urn:ogf:network:tier2.ultralight.org:2024:edgecore_s0:Ethernet224",
-     "wan8: urn:ogf:network:core1.losa.net.internet2.edu:2016:core1:HundredGigE0_0_0_12",
-     "wan9: urn:ogf:network:core1.losa.net.internet2.edu:2016:core1:HundredGigE0_0_0_13"
-    ]
-   }
-  ]
- }
+  }
 }

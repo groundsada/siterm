@@ -1,137 +1,117 @@
 {
- "fixture": "synthetic/long-names.json",
- "sitename": "long-names",
- "filters": {},
- "health": {
-  "frontend": [
-   {
-    "service": "SiteRM-FE",
-    "state": "OK",
-    "detail": ""
-   },
-   {
-    "service": "SNMPMonitor",
-    "state": "WARNING",
-    "detail": "slow"
-   }
-  ],
-  "hosts": {
-   "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu": [
-    {
-     "service": "Agent",
-     "state": "FAILED",
-     "detail": "unit test failure"
+  "fixture": "synthetic/long-names.json",
+  "sitename": "long-names",
+  "filters": {},
+  "health": {
+    "frontend": [
+      {
+        "service": "SiteRM-FE",
+        "state": "OK",
+        "detail": ""
+      },
+      {
+        "service": "SNMPMonitor",
+        "state": "WARNING",
+        "detail": "slow"
+      }
+    ],
+    "hosts": {
+      "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu": [
+        {
+          "service": "Agent",
+          "state": "FAILED",
+          "detail": "unit test failure"
+        }
+      ],
+      "ghost-host": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ]
     }
-   ],
-   "ghost-host": [
-    {
-     "service": "Agent",
-     "state": "OK",
-     "detail": ""
-    }
-   ]
-  }
- },
- "cards": true,
- "golden": {
-  "subtitle": "1 switch, 1 server, 0 WAN peers; frontend WARNING",
-  "nodes": {
-   "sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy": {
-    "pos": [
-     60,
-     100
-    ],
-    "size": [
-     588,
-     60
-    ],
-    "sublabel": "1 link"
-   },
-   "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu": {
-    "pos": [
-     60,
-     310
-    ],
-    "size": [
-     588,
-     60
-    ],
-    "sublabel": "1 link, agent FAILED"
-   }
   },
-  "edges": [
-   {
-    "id": "e0",
-    "lines": [
-     {
-      "d": "M 354 160 L 354 310",
-      "cls": "s25g",
-      "width": 1.6,
-      "title": "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 <-> sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 (25G)",
-      "off": false
-     }
+  "cards": true,
+  "golden": {
+    "subtitle": "1 switch, 1 server, 0 WAN peers; frontend WARNING",
+    "nodes": {
+      "sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy": {
+        "pos": [60, 100],
+        "size": [588, 60],
+        "sublabel": "1 link"
+      },
+      "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu": {
+        "pos": [60, 310],
+        "size": [588, 60],
+        "sublabel": "1 link, agent FAILED"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 354 160 L 354 310",
+            "cls": "s25g",
+            "width": 1.6,
+            "title": "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 <-> sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 (25G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
     ],
-    "rings": []
-   }
-  ],
-  "marks": [
-   {
-    "id": "server0",
-    "state": "FAILED",
-    "title": "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu: Agent FAILED - unit test failure",
-    "x": 638,
-    "y": 320
-   }
-  ],
-  "cards": [
-   {
-    "dot": "slate",
-    "title": "Link speed",
-    "items": [
-     "<=10G",
-     "25G",
-     "40-50G",
-     "100G",
-     "200G",
-     "400G",
-     "800G+",
-     "unknown",
-     "down",
-     "port-channel (ring)"
+    "marks": [
+      {
+        "id": "server0",
+        "state": "FAILED",
+        "title": "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu: Agent FAILED - unit test failure",
+        "x": 638,
+        "y": 320
+      }
+    ],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Node health",
+        "items": ["OK", "UNKNOWN (no recent report)", "WARNING", "FAILED"]
+      },
+      {
+        "dot": "amber",
+        "title": "Frontend services",
+        "items": ["SiteRM-FE: OK", "SNMPMonitor: WARNING - slow"]
+      },
+      {
+        "dot": "rose",
+        "title": "Device issues",
+        "items": [
+          "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu: Agent FAILED - unit test failure"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": [
+          "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 <-> sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 (25G)"
+        ]
+      }
     ]
-   },
-   {
-    "dot": "slate",
-    "title": "Node health",
-    "items": [
-     "OK",
-     "UNKNOWN (no recent report)",
-     "WARNING",
-     "FAILED"
-    ]
-   },
-   {
-    "dot": "amber",
-    "title": "Frontend services",
-    "items": [
-     "SiteRM-FE: OK",
-     "SNMPMonitor: WARNING - slow"
-    ]
-   },
-   {
-    "dot": "rose",
-    "title": "Device issues",
-    "items": [
-     "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu: Agent FAILED - unit test failure"
-    ]
-   },
-   {
-    "dot": "slate",
-    "title": "Links",
-    "items": [
-     "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 <-> sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 (25G)"
-    ]
-   }
-  ]
- }
+  }
 }

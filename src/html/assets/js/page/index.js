@@ -1,3 +1,4 @@
+/* global $, SiteRMAuth, fetchConfig, showAjaxWarning, escapeHtml */
 SiteRMAuth.setupAjaxAuth();
 var configdata = fetchConfig();
 var sitename = configdata ? configdata["general"]["sitename"] : null;

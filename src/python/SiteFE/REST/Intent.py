@@ -45,7 +45,6 @@ from SiteFE.REST.dependencies import (
     forbidExtraQueryParams,
 )
 from SiteFE.REST.Topo import legacyHeaders, loadActiveDeltas, loadTopology, viewerHtml
-from SiteRMLibs.TopologyDiagram import buildDiagram, portKey, summarizeServiceStates
 from SiteRMLibs.CustomExceptions import ModelNotFound, WrongInputError
 from SiteRMLibs.DefaultParams import IDEMPOTENCY_STALE_TIMEOUT
 from SiteRMLibs.MainUtilities import (
@@ -55,6 +54,7 @@ from SiteRMLibs.MainUtilities import (
     getstartupconfig,
     getUTCnow,
 )
+from SiteRMLibs.TopologyDiagram import buildDiagram, portKey, summarizeServiceStates
 from sqlalchemy.exc import IntegrityError
 
 router = APIRouter()

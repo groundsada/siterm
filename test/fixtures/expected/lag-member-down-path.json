@@ -1,131 +1,119 @@
 {
- "fixture": "synthetic/lag-member-down.json",
- "sitename": "lag-member-down",
- "filters": {
-  "path": {
-   "id": "test-path",
-   "state": "activated",
-   "aliases": [],
-   "hops": {
-    "sw0": {
-     "ethernet1": {
-      "port": "Ethernet1",
-      "vlan": 42,
-      "state": ""
-     }
-    },
-    "host0": {
-     "eth0": {
-      "port": "eth0",
-      "vlan": 42,
-      "state": ""
-     }
+  "fixture": "synthetic/lag-member-down.json",
+  "sitename": "lag-member-down",
+  "filters": {
+    "path": {
+      "id": "test-path",
+      "state": "activated",
+      "aliases": [],
+      "hops": {
+        "sw0": {
+          "ethernet1": {
+            "port": "Ethernet1",
+            "vlan": 42,
+            "state": ""
+          }
+        },
+        "host0": {
+          "eth0": {
+            "port": "eth0",
+            "vlan": 42,
+            "state": ""
+          }
+        }
+      }
     }
-   }
-  }
- },
- "health": null,
- "cards": true,
- "golden": {
-  "subtitle": "1 switch, 1 server, 0 WAN peers; path VLAN 42 (activated)",
-  "nodes": {
-   "sw0": {
-    "pos": [
-     60,
-     100
-    ],
-    "size": [
-     140,
-     60
-    ],
-    "sublabel": "2 links"
-   },
-   "host0": {
-    "pos": [
-     60,
-     310
-    ],
-    "size": [
-     140,
-     60
-    ],
-    "sublabel": "2 links"
-   }
   },
-  "edges": [
-   {
-    "id": "e0",
-    "lines": [
-     {
-      "d": "M 132 160 L 132 310",
-      "cls": "s100g",
-      "width": 2.2,
-      "title": "host0:eth0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
-      "off": false
-     },
-     {
-      "d": "M 128 160 L 128 310",
-      "cls": "sdown",
-      "width": 1.8,
-      "title": "host0:eth1 <-> sw0:Ethernet2 (down, Po1, bond0)",
-      "off": true
-     }
+  "health": null,
+  "cards": true,
+  "golden": {
+    "subtitle": "1 switch, 1 server, 0 WAN peers; path VLAN 42 (activated)",
+    "nodes": {
+      "sw0": {
+        "pos": [60, 100],
+        "size": [140, 60],
+        "sublabel": "2 links"
+      },
+      "host0": {
+        "pos": [60, 310],
+        "size": [140, 60],
+        "sublabel": "2 links"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 132 160 L 132 310",
+            "cls": "s100g",
+            "width": 2.2,
+            "title": "host0:eth0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
+            "off": false
+          },
+          {
+            "d": "M 128 160 L 128 310",
+            "cls": "sdown",
+            "width": 1.8,
+            "title": "host0:eth1 <-> sw0:Ethernet2 (down, Po1, bond0)",
+            "off": true
+          }
+        ],
+        "rings": [
+          {
+            "cx": 130.0,
+            "cy": 168.0,
+            "rx": 6.0,
+            "ry": 3.5,
+            "title": "Po1: 1 x 100G, 1 x down"
+          },
+          {
+            "cx": 130.0,
+            "cy": 302.0,
+            "rx": 6.0,
+            "ry": 3.5,
+            "title": "bond0: 1 x 100G, 1 x down"
+          }
+        ]
+      }
     ],
-    "rings": [
-     {
-      "cx": 130.0,
-      "cy": 168.0,
-      "rx": 6.0,
-      "ry": 3.5,
-      "title": "Po1: 1 x 100G, 1 x down"
-     },
-     {
-      "cx": 130.0,
-      "cy": 302.0,
-      "rx": 6.0,
-      "ry": 3.5,
-      "title": "bond0: 1 x 100G, 1 x down"
-     }
+    "marks": [],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "cyan",
+        "title": "Path",
+        "items": [
+          "Connection: test-path",
+          "State: activated",
+          "VLANs: 42",
+          "host0:eth0 vlan 42",
+          "sw0:Ethernet1 vlan 42"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": [
+          "host0:eth0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
+          "host0:eth1 <-> sw0:Ethernet2 (down, Po1, bond0)"
+        ]
+      }
     ]
-   }
-  ],
-  "marks": [],
-  "cards": [
-   {
-    "dot": "slate",
-    "title": "Link speed",
-    "items": [
-     "<=10G",
-     "25G",
-     "40-50G",
-     "100G",
-     "200G",
-     "400G",
-     "800G+",
-     "unknown",
-     "down",
-     "port-channel (ring)"
-    ]
-   },
-   {
-    "dot": "cyan",
-    "title": "Path",
-    "items": [
-     "Connection: test-path",
-     "State: activated",
-     "VLANs: 42",
-     "host0:eth0 vlan 42",
-     "sw0:Ethernet1 vlan 42"
-    ]
-   },
-   {
-    "dot": "slate",
-    "title": "Links",
-    "items": [
-     "host0:eth0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
-     "host0:eth1 <-> sw0:Ethernet2 (down, Po1, bond0)"
-    ]
-   }
-  ]
- }
+  }
 }

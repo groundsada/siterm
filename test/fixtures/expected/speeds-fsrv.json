@@ -1,80 +1,64 @@
 {
- "fixture": "synthetic/speeds.json",
- "sitename": "speeds",
- "filters": {
-  "switch": [],
-  "server": [
-   "h0"
-  ]
- },
- "health": null,
- "cards": true,
- "golden": {
-  "subtitle": "1 switch, 1 server, 0 WAN peers",
-  "nodes": {
-   "sw0": {
-    "pos": [
-     60,
-     100
-    ],
-    "size": [
-     140,
-     60
-    ],
-    "sublabel": "1 link"
-   },
-   "h0": {
-    "pos": [
-     60,
-     310
-    ],
-    "size": [
-     140,
-     60
-    ],
-    "sublabel": "1 link"
-   }
+  "fixture": "synthetic/speeds.json",
+  "sitename": "speeds",
+  "filters": {
+    "switch": [],
+    "server": ["h0"]
   },
-  "edges": [
-   {
-    "id": "e0",
-    "lines": [
-     {
-      "d": "M 130 160 L 130 310",
-      "cls": "s10g",
-      "width": 1.3,
-      "title": "h0:eth0 <-> sw0:Ethernet1 (1G)",
-      "off": false
-     }
+  "health": null,
+  "cards": true,
+  "golden": {
+    "subtitle": "1 switch, 1 server, 0 WAN peers",
+    "nodes": {
+      "sw0": {
+        "pos": [60, 100],
+        "size": [140, 60],
+        "sublabel": "1 link"
+      },
+      "h0": {
+        "pos": [60, 310],
+        "size": [140, 60],
+        "sublabel": "1 link"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 130 160 L 130 310",
+            "cls": "s10g",
+            "width": 1.3,
+            "title": "h0:eth0 <-> sw0:Ethernet1 (1G)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
     ],
-    "rings": []
-   }
-  ],
-  "marks": [],
-  "cards": [
-   {
-    "dot": "slate",
-    "title": "Link speed",
-    "items": [
-     "<=10G",
-     "25G",
-     "40-50G",
-     "100G",
-     "200G",
-     "400G",
-     "800G+",
-     "unknown",
-     "down",
-     "port-channel (ring)"
+    "marks": [],
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": ["h0:eth0 <-> sw0:Ethernet1 (1G)"]
+      }
     ]
-   },
-   {
-    "dot": "slate",
-    "title": "Links",
-    "items": [
-     "h0:eth0 <-> sw0:Ethernet1 (1G)"
-    ]
-   }
-  ]
- }
+  }
 }

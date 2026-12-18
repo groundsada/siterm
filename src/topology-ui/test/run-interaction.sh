@@ -12,12 +12,12 @@ CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -
 PORT="${PORT:-8791}"
 
 if [[ $# -eq 0 ]]; then
-  echo "usage: $0 <diagram.json> [...]" >&2
-  exit 2
+	echo "usage: $0 <diagram.json> [...]" >&2
+	exit 2
 fi
 if [[ ! -x "$CHROME" ]]; then
-  echo "chrome not found at $CHROME; set CHROME=/path/to/chrome" >&2
-  exit 2
+	echo "chrome not found at $CHROME; set CHROME=/path/to/chrome" >&2
+	exit 2
 fi
 
 WORK="$(mktemp -d)"
@@ -27,7 +27,7 @@ cp "$UI/../html/assets/js/topology.bundle.js" "$UI/../html/assets/js/topology.bu
 mkdir -p "$WORK/assets/fonts"
 cp "$UI/../html/assets/fonts/"*.woff2 "$WORK/assets/fonts/" 2>/dev/null || true
 cp "$BROWSER/interaction.js" "$WORK/"
-cat > "$WORK/page.html" <<'HTML'
+cat >"$WORK/page.html" <<'HTML'
 <!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="topology.bundle.css">
 <style>body{padding:2rem;background:#f4f5f7;margin:0}.wrap{max-width:1440px;margin:0 auto}</style>
@@ -44,11 +44,11 @@ sleep 1
 
 status=0
 for diagram in "$@"; do
-  name="$(basename "$diagram" .json)"
-  cp "$diagram" "$WORK/$name.json"
-  out="$("$CHROME" --headless=new --disable-gpu --no-sandbox --window-size=1600,1400 --virtual-time-budget=25000 \
-    --dump-dom "http://127.0.0.1:$PORT/page.html?f=$name.json" 2>/dev/null |
-    python3 -c "
+	name="$(basename "$diagram" .json)"
+	cp "$diagram" "$WORK/$name.json"
+	out="$("$CHROME" --headless=new --disable-gpu --no-sandbox --window-size=1600,1400 --virtual-time-budget=25000 \
+		--dump-dom "http://127.0.0.1:$PORT/page.html?f=$name.json" 2>/dev/null |
+		python3 -c "
 import json, re, sys
 html = sys.stdin.read()
 match = re.search(r'<pre id=\"results\">(.*?)</pre>', html, re.S)
@@ -61,7 +61,7 @@ for check in data['results']:
 print(f\"{data['total'] - data['failed']}/{data['total']} passed\")
 raise SystemExit(1 if data['failed'] else 0)
 ")" || status=1
-  echo "== $name"
-  echo "$out"
+	echo "== $name"
+	echo "$out"
 done
 exit "$status"

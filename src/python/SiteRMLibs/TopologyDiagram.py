@@ -13,8 +13,8 @@ import re
 import unicodedata
 from collections import Counter
 
-from SiteRMLibs.TopologyLayout import NODE_H, layoutDiagram, offsetPolyline, svgPath
 from SiteRMLibs.DefaultParams import SERVICE_DEAD_TIMEOUT
+from SiteRMLibs.TopologyLayout import NODE_H, layoutDiagram, offsetPolyline, svgPath
 
 MAX_CARD_ITEMS = 200
 MIN_NODE_W = 140

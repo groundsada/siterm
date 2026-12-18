@@ -23,17 +23,17 @@ from SiteFE.REST.dependencies import (
     checkSite,
     forbidExtraQueryParams,
 )
-from SiteRMLibs.TopologyDiagram import (
-    activePath,
-    activePaths,
-    buildDiagram,
-    summarizeServiceStates,
-)
 from SiteRMLibs.MainUtilities import (
     evaldict,
     getFileContentAsJson,
     getstartupconfig,
     getUTCnow,
+)
+from SiteRMLibs.TopologyDiagram import (
+    activePath,
+    activePaths,
+    buildDiagram,
+    summarizeServiceStates,
 )
 
 router = APIRouter()

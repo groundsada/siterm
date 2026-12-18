@@ -44,7 +44,6 @@ class TestGoldenParity(unittest.TestCase):
         with open(os.path.join(FIXTURES, "cases.json")) as fd:
             cases = json.load(fd)
         self.assertGreater(len(cases), 100)
-        failures = []
         for case in cases:
             with self.subTest(case=case):
                 with open(os.path.join(FIXTURES, "expected", case + ".json")) as fd:

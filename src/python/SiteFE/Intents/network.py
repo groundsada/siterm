@@ -7,9 +7,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from SiteRMLibs.TopologyDiagram import portKey
 from SiteRMLibs.BWService import BWService
 from SiteRMLibs.ipaddr import replaceSpecialSymbols
+from SiteRMLibs.TopologyDiagram import portKey
 
 NO_END = 2147483647
 BW_CLASSES = ("guaranteedCapped", "softCapped", "bestEffort")

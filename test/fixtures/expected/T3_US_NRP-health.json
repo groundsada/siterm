@@ -1,387 +1,307 @@
 {
- "fixture": "topologies/T3_US_NRP.json",
- "sitename": "T3_US_NRP",
- "filters": {},
- "health": {
-  "frontend": [
-   {
-    "service": "SiteRM-FE",
-    "state": "OK",
-    "detail": ""
-   },
-   {
-    "service": "SNMPMonitor",
-    "state": "WARNING",
-    "detail": "slow"
-   }
-  ],
-  "hosts": {
-   "fiona.its.hawaii.edu": [
-    {
-     "service": "Agent",
-     "state": "FAILED",
-     "detail": "unit test failure"
+  "fixture": "topologies/T3_US_NRP.json",
+  "sitename": "T3_US_NRP",
+  "filters": {},
+  "health": {
+    "frontend": [
+      {
+        "service": "SiteRM-FE",
+        "state": "OK",
+        "detail": ""
+      },
+      {
+        "service": "SNMPMonitor",
+        "state": "WARNING",
+        "detail": "slow"
+      }
+    ],
+    "hosts": {
+      "fiona.its.hawaii.edu": [
+        {
+          "service": "Agent",
+          "state": "FAILED",
+          "detail": "unit test failure"
+        }
+      ],
+      "k8s-gen4-07.ultralight.org": [
+        {
+          "service": "Agent",
+          "state": "WARNING",
+          "detail": ""
+        },
+        {
+          "service": "SNMP",
+          "state": "OK",
+          "detail": ""
+        }
+      ],
+      "k8s-igrok-01.calit2.optiputer.net": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ],
+      "k8s-igrok-02.calit2.optiputer.net": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ],
+      "prp01.ifa.hawaii.edu": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ],
+      "ucsd-nrp.cern.ch": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ],
+      "ghost-host": [
+        {
+          "service": "Agent",
+          "state": "OK",
+          "detail": ""
+        }
+      ]
     }
-   ],
-   "k8s-gen4-07.ultralight.org": [
-    {
-     "service": "Agent",
-     "state": "WARNING",
-     "detail": ""
-    },
-    {
-     "service": "SNMP",
-     "state": "OK",
-     "detail": ""
-    }
-   ],
-   "k8s-igrok-01.calit2.optiputer.net": [
-    {
-     "service": "Agent",
-     "state": "OK",
-     "detail": ""
-    }
-   ],
-   "k8s-igrok-02.calit2.optiputer.net": [
-    {
-     "service": "Agent",
-     "state": "OK",
-     "detail": ""
-    }
-   ],
-   "prp01.ifa.hawaii.edu": [
-    {
-     "service": "Agent",
-     "state": "OK",
-     "detail": ""
-    }
-   ],
-   "ucsd-nrp.cern.ch": [
-    {
-     "service": "Agent",
-     "state": "OK",
-     "detail": ""
-    }
-   ],
-   "ghost-host": [
-    {
-     "service": "Agent",
-     "state": "OK",
-     "detail": ""
-    }
-   ]
-  }
- },
- "cards": true,
- "golden": {
-  "subtitle": "2 switches, 6 servers, 2 WAN peers; frontend WARNING",
-  "nodes": {
-   "wan8": {
-    "pos": [
-     696,
-     100
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "prism-core:k8s-igrok-01"
-   },
-   "wan9": {
-    "pos": [
-     1014,
-     100
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "prism-core:k8s-igrok-02"
-   },
-   "s0": {
-    "pos": [
-     696,
-     310
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "2 links, OK"
-   },
-   "s1": {
-    "pos": [
-     1014,
-     310
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "2 links, OK"
-   },
-   "fiona.its.hawaii.edu": {
-    "pos": [
-     60,
-     520
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "no links, agent FAILED"
-   },
-   "k8s-gen4-07.ultralight.org": {
-    "pos": [
-     378,
-     520
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "no links, agent WARNING"
-   },
-   "k8s-igrok-01.calit2.optiputer.net": {
-    "pos": [
-     696,
-     520
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "no links, agent OK"
-   },
-   "k8s-igrok-02.calit2.optiputer.net": {
-    "pos": [
-     1014,
-     520
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "no links, agent OK"
-   },
-   "prp01.ifa.hawaii.edu": {
-    "pos": [
-     1332,
-     520
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "no links, agent OK"
-   },
-   "ucsd-nrp.cern.ch": {
-    "pos": [
-     1650,
-     520
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "no links, agent OK"
-   },
-   "lan-s0": {
-    "pos": [
-     696,
-     730
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "1 link"
-   },
-   "lan-s1": {
-    "pos": [
-     1014,
-     730
-    ],
-    "size": [
-     258,
-     60
-    ],
-    "sublabel": "1 link"
-   }
   },
-  "edges": [
-   {
-    "id": "e0",
-    "lines": [
-     {
-      "d": "M 825 370 L 825 436 Q 825 442 819 442 L 672 442 Q 666 442 666 448 L 666 652 Q 666 658 672 658 L 819 658 Q 825 658 825 664 L 825 730",
-      "cls": "sunknown",
-      "width": 1.3,
-      "title": "lan-s0 <-> s0:1_2 (unknown speed)",
-      "off": false
-     }
+  "cards": true,
+  "golden": {
+    "subtitle": "2 switches, 6 servers, 2 WAN peers; frontend WARNING",
+    "nodes": {
+      "wan8": {
+        "pos": [696, 100],
+        "size": [258, 60],
+        "sublabel": "prism-core:k8s-igrok-01"
+      },
+      "wan9": {
+        "pos": [1014, 100],
+        "size": [258, 60],
+        "sublabel": "prism-core:k8s-igrok-02"
+      },
+      "s0": {
+        "pos": [696, 310],
+        "size": [258, 60],
+        "sublabel": "2 links, OK"
+      },
+      "s1": {
+        "pos": [1014, 310],
+        "size": [258, 60],
+        "sublabel": "2 links, OK"
+      },
+      "fiona.its.hawaii.edu": {
+        "pos": [60, 520],
+        "size": [258, 60],
+        "sublabel": "no links, agent FAILED"
+      },
+      "k8s-gen4-07.ultralight.org": {
+        "pos": [378, 520],
+        "size": [258, 60],
+        "sublabel": "no links, agent WARNING"
+      },
+      "k8s-igrok-01.calit2.optiputer.net": {
+        "pos": [696, 520],
+        "size": [258, 60],
+        "sublabel": "no links, agent OK"
+      },
+      "k8s-igrok-02.calit2.optiputer.net": {
+        "pos": [1014, 520],
+        "size": [258, 60],
+        "sublabel": "no links, agent OK"
+      },
+      "prp01.ifa.hawaii.edu": {
+        "pos": [1332, 520],
+        "size": [258, 60],
+        "sublabel": "no links, agent OK"
+      },
+      "ucsd-nrp.cern.ch": {
+        "pos": [1650, 520],
+        "size": [258, 60],
+        "sublabel": "no links, agent OK"
+      },
+      "lan-s0": {
+        "pos": [696, 730],
+        "size": [258, 60],
+        "sublabel": "1 link"
+      },
+      "lan-s1": {
+        "pos": [1014, 730],
+        "size": [258, 60],
+        "sublabel": "1 link"
+      }
+    },
+    "edges": [
+      {
+        "id": "e0",
+        "lines": [
+          {
+            "d": "M 825 370 L 825 436 Q 825 442 819 442 L 672 442 Q 666 442 666 448 L 666 652 Q 666 658 672 658 L 819 658 Q 825 658 825 664 L 825 730",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "lan-s0 <-> s0:1_2 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e1",
+        "lines": [
+          {
+            "d": "M 1143 370 L 1143 442 Q 1143 448 1137 448 L 990 448 Q 984 448 984 454 L 984 646 Q 984 652 990 652 L 1137 652 Q 1143 652 1143 658 L 1143 730",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "lan-s1 <-> s1:1_2 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e2",
+        "lines": [
+          {
+            "d": "M 825 160 L 825 310",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "s0:1_1 <-> wan8:k8s-igrok-01 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      },
+      {
+        "id": "e3",
+        "lines": [
+          {
+            "d": "M 1143 160 L 1143 310",
+            "cls": "sunknown",
+            "width": 1.3,
+            "title": "s1:1_1 <-> wan9:k8s-igrok-02 (unknown speed)",
+            "off": false
+          }
+        ],
+        "rings": []
+      }
     ],
-    "rings": []
-   },
-   {
-    "id": "e1",
-    "lines": [
-     {
-      "d": "M 1143 370 L 1143 442 Q 1143 448 1137 448 L 990 448 Q 984 448 984 454 L 984 646 Q 984 652 990 652 L 1137 652 Q 1143 652 1143 658 L 1143 730",
-      "cls": "sunknown",
-      "width": 1.3,
-      "title": "lan-s1 <-> s1:1_2 (unknown speed)",
-      "off": false
-     }
+    "marks": [
+      {
+        "id": "server0",
+        "state": "FAILED",
+        "title": "fiona.its.hawaii.edu: Agent FAILED - unit test failure",
+        "x": 308,
+        "y": 530
+      },
+      {
+        "id": "server1",
+        "state": "WARNING",
+        "title": "k8s-gen4-07.ultralight.org: Agent WARNING",
+        "x": 626,
+        "y": 530
+      },
+      {
+        "id": "server2",
+        "state": "OK",
+        "title": "k8s-igrok-01.calit2.optiputer.net: OK",
+        "x": 944,
+        "y": 530
+      },
+      {
+        "id": "server3",
+        "state": "OK",
+        "title": "k8s-igrok-02.calit2.optiputer.net: OK",
+        "x": 1262,
+        "y": 530
+      },
+      {
+        "id": "server4",
+        "state": "OK",
+        "title": "prp01.ifa.hawaii.edu: OK",
+        "x": 1580,
+        "y": 530
+      },
+      {
+        "id": "server5",
+        "state": "OK",
+        "title": "ucsd-nrp.cern.ch: OK",
+        "x": 1898,
+        "y": 530
+      },
+      {
+        "id": "switch0",
+        "state": "OK",
+        "title": "s0: OK",
+        "x": 944,
+        "y": 320
+      },
+      {
+        "id": "switch1",
+        "state": "OK",
+        "title": "s1: OK",
+        "x": 1262,
+        "y": 320
+      }
     ],
-    "rings": []
-   },
-   {
-    "id": "e2",
-    "lines": [
-     {
-      "d": "M 825 160 L 825 310",
-      "cls": "sunknown",
-      "width": 1.3,
-      "title": "s0:1_1 <-> wan8:k8s-igrok-01 (unknown speed)",
-      "off": false
-     }
-    ],
-    "rings": []
-   },
-   {
-    "id": "e3",
-    "lines": [
-     {
-      "d": "M 1143 160 L 1143 310",
-      "cls": "sunknown",
-      "width": 1.3,
-      "title": "s1:1_1 <-> wan9:k8s-igrok-02 (unknown speed)",
-      "off": false
-     }
-    ],
-    "rings": []
-   }
-  ],
-  "marks": [
-   {
-    "id": "server0",
-    "state": "FAILED",
-    "title": "fiona.its.hawaii.edu: Agent FAILED - unit test failure",
-    "x": 308,
-    "y": 530
-   },
-   {
-    "id": "server1",
-    "state": "WARNING",
-    "title": "k8s-gen4-07.ultralight.org: Agent WARNING",
-    "x": 626,
-    "y": 530
-   },
-   {
-    "id": "server2",
-    "state": "OK",
-    "title": "k8s-igrok-01.calit2.optiputer.net: OK",
-    "x": 944,
-    "y": 530
-   },
-   {
-    "id": "server3",
-    "state": "OK",
-    "title": "k8s-igrok-02.calit2.optiputer.net: OK",
-    "x": 1262,
-    "y": 530
-   },
-   {
-    "id": "server4",
-    "state": "OK",
-    "title": "prp01.ifa.hawaii.edu: OK",
-    "x": 1580,
-    "y": 530
-   },
-   {
-    "id": "server5",
-    "state": "OK",
-    "title": "ucsd-nrp.cern.ch: OK",
-    "x": 1898,
-    "y": 530
-   },
-   {
-    "id": "switch0",
-    "state": "OK",
-    "title": "s0: OK",
-    "x": 944,
-    "y": 320
-   },
-   {
-    "id": "switch1",
-    "state": "OK",
-    "title": "s1: OK",
-    "x": 1262,
-    "y": 320
-   }
-  ],
-  "cards": [
-   {
-    "dot": "slate",
-    "title": "Link speed",
-    "items": [
-     "<=10G",
-     "25G",
-     "40-50G",
-     "100G",
-     "200G",
-     "400G",
-     "800G+",
-     "unknown",
-     "down",
-     "port-channel (ring)"
+    "cards": [
+      {
+        "dot": "slate",
+        "title": "Link speed",
+        "items": [
+          "<=10G",
+          "25G",
+          "40-50G",
+          "100G",
+          "200G",
+          "400G",
+          "800G+",
+          "unknown",
+          "down",
+          "port-channel (ring)"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Node health",
+        "items": ["OK", "UNKNOWN (no recent report)", "WARNING", "FAILED"]
+      },
+      {
+        "dot": "amber",
+        "title": "Frontend services",
+        "items": ["SiteRM-FE: OK", "SNMPMonitor: WARNING - slow"]
+      },
+      {
+        "dot": "rose",
+        "title": "Device issues",
+        "items": [
+          "fiona.its.hawaii.edu: Agent FAILED - unit test failure",
+          "k8s-gen4-07.ultralight.org: Agent WARNING"
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Links",
+        "items": [
+          "lan-s0 <-> s0:1_2 (unknown speed)",
+          "lan-s1 <-> s1:1_2 (unknown speed)",
+          "s0:1_1 <-> wan8:k8s-igrok-01 (unknown speed)",
+          "s1:1_1 <-> wan9:k8s-igrok-02 (unknown speed)"
+        ]
+      },
+      {
+        "dot": "amber",
+        "title": "WAN peers",
+        "items": [
+          "wan8: urn:ogf:network:calit2.optiputer.net:2020:prism-core:k8s-igrok-01",
+          "wan9: urn:ogf:network:calit2.optiputer.net:2020:prism-core:k8s-igrok-02"
+        ]
+      }
     ]
-   },
-   {
-    "dot": "slate",
-    "title": "Node health",
-    "items": [
-     "OK",
-     "UNKNOWN (no recent report)",
-     "WARNING",
-     "FAILED"
-    ]
-   },
-   {
-    "dot": "amber",
-    "title": "Frontend services",
-    "items": [
-     "SiteRM-FE: OK",
-     "SNMPMonitor: WARNING - slow"
-    ]
-   },
-   {
-    "dot": "rose",
-    "title": "Device issues",
-    "items": [
-     "fiona.its.hawaii.edu: Agent FAILED - unit test failure",
-     "k8s-gen4-07.ultralight.org: Agent WARNING"
-    ]
-   },
-   {
-    "dot": "slate",
-    "title": "Links",
-    "items": [
-     "lan-s0 <-> s0:1_2 (unknown speed)",
-     "lan-s1 <-> s1:1_2 (unknown speed)",
-     "s0:1_1 <-> wan8:k8s-igrok-01 (unknown speed)",
-     "s1:1_1 <-> wan9:k8s-igrok-02 (unknown speed)"
-    ]
-   },
-   {
-    "dot": "amber",
-    "title": "WAN peers",
-    "items": [
-     "wan8: urn:ogf:network:calit2.optiputer.net:2020:prism-core:k8s-igrok-01",
-     "wan9: urn:ogf:network:calit2.optiputer.net:2020:prism-core:k8s-igrok-02"
-    ]
-   }
-  ]
- }
+  }
 }

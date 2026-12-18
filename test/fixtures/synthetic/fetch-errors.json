@@ -1,1 +1,14 @@
-{"sw0": {"DeviceInfo": {"type": "switch", "errors": 2}, "topo": {"Ethernet1": {"device": "host0", "port": "eth0", "bandwidth": 25000}}}, "host0": {"DeviceInfo": {"type": "server"}, "topo": {"eth0": {"device": "sw0", "port": "Ethernet1", "bandwidth": 25000}}}}
+{
+  "sw0": {
+    "DeviceInfo": { "type": "switch", "errors": 2 },
+    "topo": {
+      "Ethernet1": { "device": "host0", "port": "eth0", "bandwidth": 25000 }
+    }
+  },
+  "host0": {
+    "DeviceInfo": { "type": "server" },
+    "topo": {
+      "eth0": { "device": "sw0", "port": "Ethernet1", "bandwidth": 25000 }
+    }
+  }
+}
