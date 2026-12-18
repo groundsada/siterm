@@ -22,7 +22,7 @@ on:
       release:
         description: "Base image release tag"
         required: false
-        default: "latest"
+        default: "dev"
         type: "string"
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
       IMAGE: ghcr.io/groundsada/siterm-fe
       BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
       TAG: ${{ github.event.inputs.tag || format('topology-parity-{0}', github.sha) }}
-      RELEASE: ${{ github.event.inputs.release || 'latest' }}
+      RELEASE: ${{ github.event.inputs.release || 'dev' }}
     steps:
       - name: Checkout siterm-startup
         uses: actions/checkout@v5
