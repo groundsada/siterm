@@ -546,10 +546,11 @@ class QOS:
             self._restoreFireqos(old)
             raise AdminQoSError(str(ex)[:MAX_ERROR], final=True) from ex
 
-    def _tcClasses(self, devices):
-        """tc class statistics per device"""
+    def _tcClasses(self, devices, config=""):
+        """tc class statistics per device, plus the <dev[:11]>-ifb device FireQOS shapes input on"""
         out = {}
-        for dev in devices:
+        ifbs = [f"{dev[:11]}-ifb" for dev in re.findall(r"^\s*interface(?:46)?\s+(\S+)\s+\S+\s+(?:input|bidirectional)\b", config, re.M) if dev in devices]
+        for dev in [*devices, *dict.fromkeys(ifbs)]:
             try:
                 out[dev] = json.loads(externalCommand(f"tc -j -s class show dev {dev}")[0])
             except (OSError, ValueError) as ex:
@@ -577,7 +578,7 @@ class QOS:
         except BaseException:
             self.adminSection, self.adminCommitted = saved
             raise
-        return {"admin": self.adminSection, "tc": self._tcClasses(committed), "committed": committed}
+        return {"admin": self.adminSection, "tc": self._tcClasses(committed, config if enabled else ""), "committed": committed}
 
     def adminQoS(self):
         """Apply the admin QoS policy of this host from the Frontend (qos.admin_control).

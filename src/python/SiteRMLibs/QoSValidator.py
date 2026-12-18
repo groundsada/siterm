@@ -16,9 +16,11 @@ Allowed params (interface and class lines):
     qdisc sfq|fq_codel|codel|pfifo              balanced | sfq | fq_codel
 minrate is rejected: an interface minrate is an implied commit for every class and would escape the capacity check.
 Every token must match [A-Za-z0-9_.:/%-]+, so $ ` ; | & < > quotes backslash ( and inline comments are rejected.
-Rates are <number>(kbit|mbit|gbit) or <int>% (of the enclosing interface rate), converted to mbit (1gbit = 1000mbit).
+Rates are <int>(kbit|mbit|gbit) or <int>% (of the enclosing interface rate), converted to mbit (1gbit = 1000mbit).
+FireQOS does bash integer arithmetic on them: no decimals and no leading zeros (also for plain numbers). Class name `group` is reserved.
 
-Committed bandwidth is the sum of `commit` over named classes; `class default` is not counted. It is summed per
+Committed bandwidth is the sum over named classes of max(commit, interface rate / 100): FireQOS raises every class to
+at least 1% of the interface rate, also a class without commit. `class default` is not counted. It is summed per
 device and direction (bidirectional counts for both) and the larger direction is the device's committed value.
 Commits must leave at least 1mbit of the available capacity: 0 available is read downstream as "no limit" for SENSE.
 
@@ -34,9 +36,9 @@ MAX_CONFIG_SIZE = 65536
 
 _TOKEN = re.compile(r"^[A-Za-z0-9_.:/%-]+$")
 _NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
-_NUM = re.compile(r"^\d{1,12}$")
-_RATE = re.compile(r"^(\d{1,12}(?:\.\d{1,6})?)(kbit|mbit|gbit)$")
-_PERCENT = re.compile(r"^(\d{1,3})%$")
+_NUM = re.compile(r"^(0|[1-9]\d{0,11})$")
+_RATE = re.compile(r"^([1-9]\d{0,11})(kbit|mbit|gbit)$")
+_PERCENT = re.compile(r"^([1-9]\d{0,2})%$")
 _UNSAFE = re.compile(r"[^\x20-\x7e\t]")
 _SHELL = re.compile(r"""[$`;|&<>'"\\(]""")  # rejected even inside comments, defense in depth for a file sourced by bash
 _UNITS = {"kbit": 0.001, "mbit": 1, "gbit": 1000}
@@ -63,13 +65,13 @@ def parseRateMbit(token, base_mbit=None):
     if match:
         if base_mbit is None:
             raise ValueError(f"percent rate '{token}' not allowed here")
-        if not 0 < int(match.group(1)) <= 100:
+        if int(match.group(1)) > 100:
             raise ValueError(f"percent rate '{token}' must be 1-100%")
         return base_mbit * int(match.group(1)) / 100
     match = _RATE.match(token)
-    if not match or float(match.group(1)) <= 0:
-        raise ValueError(f"bad rate '{token[:40]}', use <number>kbit|mbit|gbit or <int>%")
-    return float(match.group(1)) * _UNITS[match.group(2)]
+    if not match:
+        raise ValueError(f"bad rate '{token[:40]}', use <int>kbit|mbit|gbit or <int>%")
+    return int(match.group(1)) * _UNITS[match.group(2)]
 
 
 def _parseOpts(tokens, base, classOpts):
@@ -197,9 +199,9 @@ def _interface(tokens, devices, names):
 
 def _class(tokens, block):
     """Validate a class line, returns the mbit to count as committed (0 for class default)."""
-    if len(tokens) < 2 or not _NAME.match(tokens[1]):
+    if len(tokens) < 2 or not _NAME.match(tokens[1]) or tokens[1] == "group":
         raise ValueError("expected: class <name> [commit <rate>] [max <rate>] [prio N] [params]")
     opts = _parseOpts(tokens[2:], block["rate"], True)
     if "commit" in opts and "max" in opts and opts["commit"] > opts["max"]:
         raise ValueError("commit is larger than max")
-    return 0 if tokens[1] == "default" else opts.get("commit", 0)
+    return 0 if tokens[1] == "default" else max(opts.get("commit", 0), block["rate"] / 100)  # FireQOS floor: 1% of the interface rate

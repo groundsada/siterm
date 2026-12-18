@@ -118,7 +118,7 @@ def test_class_line_shape():
 
 @pytest.mark.parametrize(
     "token,expected",
-    [("500kbit", 0.5), ("10mbit", 10), ("1.5gbit", 1500), ("32gbit", 32000), ("100mbit", 100)],
+    [("500kbit", 0.5), ("10mbit", 10), ("32gbit", 32000), ("100mbit", 100)],
 )
 def test_parse_rate_units(token, expected):
     assert parseRateMbit(token) == pytest.approx(expected)
@@ -131,7 +131,7 @@ def test_parse_rate_percent():
         parseRateMbit("50%")
 
 
-@pytest.mark.parametrize("token", ["", "0mbit", "-1mbit", "10", "10mb", "10Mbit", "1e3mbit", "0%", "101%", "5.5%", "mbit", "10 mbit", "1..2mbit"])
+@pytest.mark.parametrize("token", ["", "0mbit", "-1mbit", "10", "10mb", "10Mbit", "1e3mbit", "0%", "101%", "5.5%", "mbit", "10 mbit", "1..2mbit", "1.5gbit", "0.5mbit", "08mbit", "010mbit", "00mbit", "05%", "1000%"])
 def test_parse_rate_bad(token):
     with pytest.raises(ValueError):
         parseRateMbit(token, 100)
@@ -143,7 +143,29 @@ def test_percent_commit_uses_interface_rate():
 
 
 def test_kbit_commit_rounds_up():
-    assert validateQoSConfig("interface eth0 x output rate 1gbit\n  class a commit 1500kbit\n", DEVS) == {"eth0": 2}
+    assert validateQoSConfig("interface eth0 x output rate 150mbit\n  class a commit 1600kbit\n", DEVS) == {"eth0": 2}
+
+
+def test_class_counts_at_least_one_percent_of_interface_rate():
+    # FireQOS floor: a class without commit, or with a smaller one, still takes interface_rate/100
+    cfg = "interface eth1 x output rate 10gbit\n  class a\n  class b commit 1mbit\n  class c commit 500mbit\n"
+    assert validateQoSConfig(cfg, DEVS) == {"eth1": 700}
+    fail("interface eth1 x output rate 10gbit\n  class a commit 9900mbit\n  class b\n", line=3, text="exceed")
+
+
+@pytest.mark.parametrize("line", ["mtu 09000", "mtu 9000 burst 007", "quantum 0123"])
+def test_leading_zero_numbers_rejected(line):
+    fail(f"interface eth0 x output rate 1gbit {line}\n", line=1, text="needs a number")
+
+
+def test_zero_number_ok_leading_zero_port_and_prio_rejected():
+    validateQoSConfig("interface eth1 x output rate 1gbit mtu 0\n  class a prio 0\n", DEVS)
+    fail("interface eth1 x output rate 1gbit\n  class a prio 01\n", line=2)
+    fail("interface eth1 x output rate 1gbit\n  class a\n    match dport 0080\n", line=3)
+
+
+def test_class_group_reserved():
+    fail("interface eth1 x output rate 1gbit\n  class group commit 1mbit\n", line=2)
 
 
 def test_bad_rate_reports_line():

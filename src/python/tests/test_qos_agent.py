@@ -110,6 +110,27 @@ def test_apply_writes_admin_first_then_sense_and_reports(tmp_path):
     assert "class atlas" in h.reports[-1]["applied"]["admin"]
 
 
+def test_input_block_reports_ifb_tc(tmp_path, monkeypatch):
+    calls = []
+
+    def fakeTc(cmd):
+        calls.append(cmd)
+        return "[]", ""
+
+    monkeypatch.setattr(qosmod, "externalCommand", fakeTc)
+    cfg = ADMIN + "interface eth0 eth0-in input rate 100gbit\n  class a commit 1gbit\n    match all\n"
+    h = Harness(tmp_path, {"version": 1, "enabled": True, "config": cfg})
+    h.adminQoS()
+    assert set(h.reports[-1]["applied"]["tc"]) == {"eth0", "eth0-ifb"}
+    assert calls == ["tc -j -s class show dev eth0", "tc -j -s class show dev eth0-ifb"]
+
+
+def test_output_only_has_no_ifb_tc(tmp_path):
+    h = Harness(tmp_path, {"version": 1, "enabled": True, "config": ADMIN})
+    h.adminQoS()
+    assert set(h.reports[-1]["applied"]["tc"]) == {"eth0"}
+
+
 def test_same_version_is_noop(tmp_path):
     h = Harness(tmp_path, {"version": 3, "enabled": True, "config": ADMIN})
     h.adminQoS()
