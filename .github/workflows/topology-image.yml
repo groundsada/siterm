@@ -28,6 +28,7 @@ jobs:
           repository: sdn-sense/siterm-startup
           path: siterm-startup
           ref: master
+          persist-credentials: false
 
       - name: Checkout the frontend image definition
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -35,6 +36,7 @@ jobs:
           repository: groundsada/siterm
           path: siterm
           ref: ${{ env.BRANCH }}
+          persist-credentials: false
 
       - name: Login to GHCR
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3

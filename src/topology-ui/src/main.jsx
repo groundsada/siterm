@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types -- the viewer takes its data from the diagram JSON */
 import {
   Handle,
   Panel,

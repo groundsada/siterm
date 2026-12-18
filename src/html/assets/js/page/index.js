@@ -1,4 +1,4 @@
-/* global $, SiteRMAuth, fetchConfig, showAjaxWarning, escapeHtml */
+/* global $, SiteRMAuth, SiteRMTopology, fetchConfig, showAjaxWarning, escapeHtml */
 SiteRMAuth.setupAjaxAuth();
 var configdata = fetchConfig();
 var sitename = configdata ? configdata["general"]["sitename"] : null;
@@ -121,3 +121,6 @@ if (sitename) {
     loadPaths();
     $(document).ready(loadTopology);
 }
+
+// The filters in the page call this by name.
+window.scheduleTopoLoad = scheduleTopoLoad;
