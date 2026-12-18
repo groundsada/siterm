@@ -559,6 +559,8 @@ function NodeIndex({ diagram, focused, onFocus }) {
 }
 
 const roots = new WeakMap();
+let lastReceived = null;
+let lastTarget = null;
 const render = (el, diagram) => {
   if (!roots.has(el)) roots.set(el, createRoot(el));
   roots.get(el).render(<Root key={`${diagram.title}-${diagram.nodes.length}-${diagram.edges.length}`} diagram={diagram} />);
@@ -571,9 +573,14 @@ window.SiteRMTopology = {
     roots.delete(el);
   },
   // A Grafana panel posts the diagram it fetched from the datasource proxy into this frame.
+  // The panel keeps posting until the frame answers, so the same diagram may arrive twice.
   receive(data, el) {
     if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) return false;
-    render(el || document.getElementById("topo"), data);
+    const target = el || document.getElementById("topo");
+    if (lastReceived === data && lastTarget === target) return true;
+    lastReceived = data;
+    lastTarget = target;
+    render(target, data);
     return true;
   },
 };
