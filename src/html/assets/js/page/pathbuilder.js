@@ -366,7 +366,7 @@ function resetResult() {
     lastDry = null;
     byId("pb_paths").textContent = "";
     byId("pb_submit").disabled = true;
-    byId("pb_frame").removeAttribute("srcdoc");
+    SiteRMTopology.clear(byId("pb_frame"));
     byId("pb_preview_status").textContent = "The diagram appears after a dry run.";
 }
 
@@ -554,7 +554,7 @@ function previewDiagram(doc) {
     }
     byId("pb_preview_status").textContent = "Rendering diagram...";
     previewReq = $.ajax({
-        url: "/api/" + sitename + "/topo/archify/preview",
+        url: "/api/" + sitename + "/topo/graph/preview",
         type: "POST",
         contentType: "application/json",
         data: JSON.stringify({
@@ -564,16 +564,16 @@ function previewDiagram(doc) {
             vlan_tag: conn.vlan_tag,
             view: byId("pb_view").value,
         }),
-        dataType: "text",
+        dataType: "json",
         error: function(xhr, status) {
             if (status === "abort") {
                 return;
             }
             byId("pb_preview_status").textContent = "Diagram failed: HTTP " + xhr.status + " " + parseProblem(xhr).detail;
         },
-        success: function(html) {
+        success: function(diagram) {
             byId("pb_preview_status").textContent = "";
-            byId("pb_frame").srcdoc = html;
+            SiteRMTopology.render(byId("pb_frame"), diagram);
         },
     });
 }

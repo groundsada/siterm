@@ -161,7 +161,7 @@ function renderRows(rows) {
         tr.appendChild(el("td", rec.author));
         var actions = el("td");
         var view = el("a", "Diagram");
-        view.href = "/api/" + encodeURIComponent(sitename) + "/intents/" + encodeURIComponent(rec.id) + "/archify";
+        view.href = "index.html?intent=" + encodeURIComponent(rec.id);
         view.target = "_blank";
         view.rel = "noopener";
         actions.appendChild(view);

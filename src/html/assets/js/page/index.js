@@ -1,8 +1,8 @@
 SiteRMAuth.setupAjaxAuth();
 var configdata = fetchConfig();
 var sitename = configdata ? configdata["general"]["sitename"] : null;
-var archifyRequest = null;
-var archifyTimer = null;
+var topoRequest = null;
+var topoTimer = null;
 
 // Fill the switch/server filters; runs synchronously so multiselect.js sees the options on window load.
 function loadFilters() {
@@ -68,11 +68,13 @@ function loadPaths() {
     });
 }
 
-// Render the Archify diagram server side and show it in the sandboxed iframe (no same-origin access to the JWT).
-function loadArchify() {
-    if (archifyRequest) {
-        archifyRequest.abort();
+// Fetch the laid-out diagram and draw it with React Flow; ?intent=<id> shows that intent's resolved path instead of the filters.
+function loadTopology() {
+    if (topoRequest) {
+        topoRequest.abort();
     }
+    var intent = new URLSearchParams(window.location.search).get("intent");
+    var url = "/api/" + sitename + "/topo/graph";
     var params = {
         switch: $("#filterswitch").val() || [],
         server: $("#filterserver").val() || [],
@@ -80,41 +82,41 @@ function loadArchify() {
     if ($("#filterpath").val()) {
         params.path = $("#filterpath").val();
     }
-    $("#topo-status").text("Rendering topology...");
-    archifyRequest = $.ajax({
-        url: "/api/" + sitename + "/topo/archify",
+    if (intent) {
+        url = "/api/" + sitename + "/intents/" + encodeURIComponent(intent) + "/diagram";
+        params = {};
+    }
+    $("#topo-status").text("Loading topology...");
+    topoRequest = $.ajax({
+        url: url,
         data: params,
         traditional: true,
-        dataType: "text",
+        dataType: "json",
         error: function(xhr, status, error) {
             if (status === "abort") {
                 return;
             }
             $("#topo-status").text("");
             showAjaxWarning(
-                "Failed to render topology",
+                "Failed to load topology diagram",
                 escapeHtml(`HTTP ${xhr.status} – ${error} - xhr: ${xhr.responseText}`)
             );
             console.error("AJAX error:", status, xhr.responseText);
         },
-        success: function(html) {
-            var frame = document.getElementById("topo");
-            $("#topo-status").text("Loading diagram...");
-            frame.onload = function() {
-                $("#topo-status").text("");
-            };
-            frame.srcdoc = html;
+        success: function(diagram) {
+            $("#topo-status").text("");
+            SiteRMTopology.render(document.getElementById("topo"), diagram);
         },
     });
 }
 
-function scheduleArchifyLoad() {
-    clearTimeout(archifyTimer);
-    archifyTimer = setTimeout(loadArchify, 400);
+function scheduleTopoLoad() {
+    clearTimeout(topoTimer);
+    topoTimer = setTimeout(loadTopology, 400);
 }
 
 if (sitename) {
     loadFilters();
     loadPaths();
-    $(document).ready(loadArchify);
+    $(document).ready(loadTopology);
 }

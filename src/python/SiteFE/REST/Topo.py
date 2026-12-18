@@ -10,12 +10,10 @@ Email                   : jbalcas (at) es (dot) net
 Date                    : 2025/07/14
 """
 
-import asyncio
 import os
 from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
-from fastapi.responses import HTMLResponse
 from SiteFE.REST.dependencies import (
     DEFAULT_RESPONSES,
     APIResponse,
@@ -23,13 +21,10 @@ from SiteFE.REST.dependencies import (
     checkSite,
     forbidExtraQueryParams,
 )
-from SiteRMLibs.ArchifyTopology import (
-    ArchifyRenderError,
-    ArchifyUnavailable,
+from SiteRMLibs.TopologyDiagram import (
     activePath,
     activePaths,
     buildDiagram,
-    renderDiagramHTML,
     summarizeServiceStates,
 )
 from SiteRMLibs.MainUtilities import (
@@ -42,14 +37,6 @@ from SiteRMLibs.MainUtilities import (
 router = APIRouter()
 
 startupConfig = getstartupconfig()
-
-# The rendered page runs its own scripts; force an opaque origin even if the URL is opened directly.
-ARCHIFY_HEADERS = {
-    "Content-Security-Policy": "sandbox allow-scripts allow-downloads",
-    "X-Content-Type-Options": "nosniff",
-    "Cache-Control": "no-store",
-}
-
 
 def loadTopology(deps, sitename):
     """Load topology.json for the site or raise 404."""
@@ -182,40 +169,31 @@ async def gettopology(
 
 
 # =========================================================
-# /api/{sitename}/topo/archify
+# /api/{sitename}/topo/graph
 # =========================================================
 
 
 @router.get(
-    "/{sitename}/topo/archify",
-    summary="Get Topology as Archify diagram",
+    "/{sitename}/topo/graph",
+    summary="Get Topology as a diagram",
     description=(
-        "Renders the site topology as a self-contained Archify HTML diagram. "
+        "Returns the laid-out site topology (nodes, routed links, health marks, cards) as JSON for the React Flow viewer. "
         "Optional repeated `switch` and `server` query parameters limit the diagram to those devices; WAN peers follow their switches. "
         "`path` limits it to one active L2 connection; `view=graph` returns the diagram without the legend, health and link cards."
     ),
     tags=["Topology"],
-    response_class=HTMLResponse,
     responses={
         **{
-            200: {"description": "Archify HTML diagram", "content": {"text/html": {}}},
+            200: {"description": "Diagram JSON: title, subtitle, nodes, edges, marks, cards"},
             404: {
                 "description": "Topology file not found or no devices match the filters",
                 "content": {"application/json": {"example": {"detail": "Topology file not found for site"}}},
-            },
-            500: {
-                "description": "Archify rejected or failed to render the diagram",
-                "content": {"application/json": {"example": {"detail": "Archify failed to render topology: ..."}}},
-            },
-            503: {
-                "description": "Archify renderer is not installed",
-                "content": {"application/json": {"example": {"detail": "Archify renderer unavailable: ..."}}},
             },
         },
         **DEFAULT_RESPONSES,
     },
 )
-async def getarchify(
+async def gettopograph(
     sitename: str = Path(
         ...,
         description="The site name whose topology is requested.",
@@ -229,7 +207,7 @@ async def getarchify(
     _forbid=Depends(forbidExtraQueryParams("switch", "server", "path", "view")),
 ):
     """
-    Get topology rendered as an Archify HTML diagram.
+    Get the topology as diagram JSON.
 
     - **sitename**: The site name whose topology is requested.
     - **switch** / **server**: Optional device filters.
@@ -243,18 +221,12 @@ async def getarchify(
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Active connection '{path}' not found for site '{sitename}'")
     health = summarizeServiceStates(deps["dbI"].get("servicestates"), getUTCnow())
     diagram = buildDiagram(loadTopology(deps, sitename), sitename, filters, health, cards=view == "full")
-    if not diagram["ir"]["components"]:
+    if not diagram["nodes"]:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No topology devices match the selected filters for site '{sitename}'",
         )
-    try:
-        html = await asyncio.to_thread(renderDiagramHTML, diagram)
-    except ArchifyUnavailable as ex:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Archify renderer unavailable: {ex}") from ex
-    except ArchifyRenderError as ex:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Archify failed to render topology: {ex}") from ex
-    return HTMLResponse(content=html, headers=ARCHIFY_HEADERS)
+    return diagram
 
 
 # =========================================================

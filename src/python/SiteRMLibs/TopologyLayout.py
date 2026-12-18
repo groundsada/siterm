@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Orthogonal layout for Archify topology diagrams: node grid, spread link ports and non-overlapping channel and lane tracks.
+Orthogonal layout for topology diagrams: node grid, spread link ports and non-overlapping channel and lane tracks.
 
 Authors:
   Justas Balcas jbalcas (at) es (dot) net
@@ -212,19 +212,6 @@ class _Layout:
             return [[start, upY + NODE_H], [end, lowY]]
         return [[start, upY + NODE_H], [start, route["y"]], [end, route["y"]], [end, lowY]]
 
-    def logical(self, idx):
-        """Return Archify connection route fields: the same channels, anchored at side centres as Archify draws authored routes."""
-        route = self.routes[idx]
-        out = {"fromSide": route["fromSide"], "toSide": route["toSide"]}
-        upX, lowX = self.centreX(route["upper"]), self.centreX(route["lower"])
-        if route["kind"] == "side" or (route["kind"] == "down" and upX == lowX):
-            out["route"] = "straight"
-        elif route["kind"] == "lane":
-            out["via"] = [[upX, route["y"]], [route["laneX"], route["y"]], [route["laneX"], route["y2"]], [lowX, route["y2"]]]
-        else:
-            out["via"] = [[upX, route["y"]], [lowX, route["y"]]]
-        return out
-
 
 def _overlaps(left, right):
     """Return True if two vertical runs given as (x, bundle width) lists share any x, allowing for TRACK_GAP."""
@@ -275,12 +262,12 @@ def _assignTracks(segments):
 def layoutDiagram(tierRows, pairs, labelWidth):
     """Place nodes on a shared column grid and route every device pair through empty row channels and column lanes.
 
-    Returns {"width", "height", "nodes": {name: [x, y]}, "routes": [{"upper", "lower", "centreline", "logical"}]} with routes in pair order.
+    Returns {"width", "height", "nodes": {name: [x, y]}, "routes": [{"upper", "lower", "centreline"}]} with routes in pair order.
     """
     layout = _Layout(tierRows, pairs, labelWidth)
     routes = []
     for idx, route in enumerate(layout.routes):
-        routes.append({"upper": route["upper"], "lower": route["lower"], "centreline": layout.centreline(idx), "logical": layout.logical(idx)})
+        routes.append({"upper": route["upper"], "lower": route["lower"], "centreline": layout.centreline(idx)})
     return {"width": layout.width, "height": NODE_H, "nodes": {name: list(layout.nodeBox(name)) for name in layout.cells}, "routes": routes}
 
 
