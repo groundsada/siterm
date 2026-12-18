@@ -20,10 +20,12 @@ RUN git clone -b $GITBR https://github.com/$GITORG/$GITREPO
 WORKDIR /opt/siterm/sitermcode/siterm/
 
 # The topology viewer is built from src/topology-ui; the image ships the bundle, the repository the source.
-RUN curl -fsSL https://registry.npmjs.org/npm/-/npm-10.9.3.tgz | tar -xz -C /opt && \
-    ln -sf /opt/package/bin/npm /usr/local/bin/npm && \
+RUN mkdir -p /opt/lib/node_modules && \
+    curl -fsSL https://registry.npmjs.org/npm/-/npm-10.9.3.tgz | tar -xz -C /opt/lib/node_modules && \
+    mv /opt/lib/node_modules/package /opt/lib/node_modules/npm && \
+    ln -sf /opt/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
     cd src/topology-ui && npm ci --no-audit --no-fund && npm run build && \
-    rm -rf node_modules && rm -rf /opt/package
+    rm -rf node_modules && rm -rf /opt/lib/node_modules
 
 RUN pip3 install --no-cache-dir -r requirements-sitefe.txt --upgrade || exit $?
 RUN ./pre-install.sh "$RELEASE" && mv setup-sitefe.py setup.py && pip3 install --no-cache-dir . -v || exit $?
