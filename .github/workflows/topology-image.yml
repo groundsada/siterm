@@ -9,22 +9,6 @@ on:
     paths-ignore:
       - '**.md'
       - 'LICENSE'
-  workflow_dispatch:
-    inputs:
-      branch:
-        description: "Branch of groundsada/siterm to build"
-        required: true
-        type: "string"
-      tag:
-        description: "Image tag to publish"
-        required: true
-        type: "string"
-      release:
-        description: "Base image release tag"
-        required: false
-        default: "dev"
-        type: "string"
-
 permissions:
   contents: read
   packages: write
@@ -34,9 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/groundsada/siterm-fe
-      BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
-      TAG: ${{ github.event.inputs.tag || format('topology-parity-{0}', github.sha) }}
-      RELEASE: ${{ github.event.inputs.release || 'dev' }}
+      BRANCH: ${{ github.ref_name }}
+      TAG: ${{ format('topology-parity-{0}', github.sha) }}
+      RELEASE: dev
     steps:
       - name: Checkout siterm-startup
         uses: actions/checkout@v5
