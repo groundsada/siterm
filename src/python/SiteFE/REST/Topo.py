@@ -10,10 +10,12 @@ Email                   : jbalcas (at) es (dot) net
 Date                    : 2025/07/14
 """
 
+import json
 import os
 from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
+from fastapi.responses import HTMLResponse
 from SiteFE.REST.dependencies import (
     DEFAULT_RESPONSES,
     APIResponse,
@@ -213,6 +215,11 @@ async def gettopograph(
     - **switch** / **server**: Optional device filters.
     - **path**: Optional active L2 connection id; **view**: full (default) or graph (diagram only).
     """
+    return siteDiagram(deps, sitename, switch, server, path, view)
+
+
+def siteDiagram(deps, sitename, switch, server, path, view):
+    """Build the diagram for one site, sharing the filters and 404s of both the JSON and legacy URL."""
     checkSite(deps, sitename)
     filters = {"switch": switch, "server": server}
     if path:
@@ -227,6 +234,70 @@ async def gettopograph(
             detail=f"No topology devices match the selected filters for site '{sitename}'",
         )
     return diagram
+
+
+def viewerHtml(diagram):
+    """Self-contained viewer page for legacy diagram URLs.
+
+    The graph JSON is embedded with < and > escaped, so device names and topology
+    content cannot close the script tag or inject markup into the page.
+    """
+    payload = json.dumps(diagram).replace("<", "\\u003c").replace(">", "\\u003e")
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f'<title>{json.dumps(diagram["title"])[1:-1].replace("<", "&lt;").replace(">", "&gt;")}</title>'
+        '<link rel="stylesheet" href="/assets/js/topology.bundle.css">'
+        "</head><body>"
+        '<div id="topo" class="topo-view"></div>'
+        f'<script type="application/json" id="siterm-diagram">{payload}</script>'
+        '<script src="/assets/js/topology.bundle.js"></script>'
+        '<script>SiteRMTopology.render(document.getElementById("topo"),JSON.parse(document.getElementById("siterm-diagram").textContent));</script>'
+        "</body></html>"
+    )
+
+
+# Kept so existing consumers (monitoring, bookmarks) do not break: the same viewer,
+# served on the historical URL, with deprecation headers pointing at /topo/graph.
+LEGACY_HEADERS = {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    # Opaque origin: the viewer is our own code, but keep the isolation the old renderer had.
+    "Content-Security-Policy": "sandbox allow-scripts allow-downloads",
+    "Deprecation": "true",
+    "Sunset": "Wed, 17 Feb 2027 00:00:00 GMT",
+}
+
+
+def legacyHeaders(sitename):
+    """Deprecated-URL headers plus the successor-version link for this site."""
+    return {**LEGACY_HEADERS, "Link": f'</api/{sitename}/topo/graph>; rel="successor-version"'}
+
+
+# =========================================================
+# /api/{sitename}/topo/archify (deprecated alias)
+# =========================================================
+
+
+@router.get(
+    "/{sitename}/topo/archify",
+    summary="Get Topology diagram HTML (deprecated alias of /topo/graph)",
+    description="Deprecated: serves the same React Flow diagram as /topo/graph, as an HTML page, until the sunset date.",
+    tags=["Topology"],
+    deprecated=True,
+    responses={200: {"description": "Diagram HTML page", "content": {"text/html": {}}}, **DEFAULT_RESPONSES},
+)
+async def getlegacyhtml(
+    sitename: str = Path(..., description="The site name whose topology is requested.", examples=[startupConfig.get("SITENAME", "default")]),
+    switch: Optional[List[str]] = Query(None, description="Only include these switches (repeatable)."),
+    server: Optional[List[str]] = Query(None, description="Only include these servers (repeatable)."),
+    path: Optional[str] = Query(None, max_length=1024, description="Only show the devices and links of this active L2 connection id."),
+    view: Literal["full", "graph"] = Query("full", description="full: diagram with cards; graph: diagram only."),
+    deps=Depends(apiReadDeps),
+    _forbid=Depends(forbidExtraQueryParams("switch", "server", "path", "view")),
+):
+    """Deprecated alias: same filters as /topo/graph, returning the viewer page."""
+    diagram = siteDiagram(deps, sitename, switch, server, path, view)
+    return HTMLResponse(content=viewerHtml(diagram), headers=legacyHeaders(sitename))
 
 
 # =========================================================

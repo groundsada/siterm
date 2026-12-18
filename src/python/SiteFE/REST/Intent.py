@@ -18,7 +18,7 @@ import uuid
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 from SiteFE.Intents.delta import buildDelta
 from SiteFE.Intents.models import NAME_RE, PORT_RE, IntentError, intentSchema, validationProblem
@@ -44,7 +44,7 @@ from SiteFE.REST.dependencies import (
     depGetModel,
     forbidExtraQueryParams,
 )
-from SiteFE.REST.Topo import loadActiveDeltas, loadTopology
+from SiteFE.REST.Topo import legacyHeaders, loadActiveDeltas, loadTopology, viewerHtml
 from SiteRMLibs.TopologyDiagram import buildDiagram, portKey, summarizeServiceStates
 from SiteRMLibs.CustomExceptions import ModelNotFound, WrongInputError
 from SiteRMLibs.DefaultParams import IDEMPOTENCY_STALE_TIMEOUT
@@ -517,8 +517,8 @@ async def listIntents(
 # =========================================================
 # Path diagrams
 # =========================================================
-def _pathDiagram(deps, sitename: str, pathId: str, ports: list[tuple[str, str]], vlan: int, view: str) -> Response:
-    """Return the diagram JSON of one booked or previewed path."""
+def _buildPathDiagram(deps, sitename: str, pathId: str, ports: list[tuple[str, str]], vlan: int, view: str):
+    """Build the diagram of one booked or previewed path, or return the problem response."""
     hops = {}
     for node, port in ports:
         hops.setdefault(node, {})[portKey(port)] = {"port": port, "vlan": vlan, "state": ""}
@@ -530,7 +530,19 @@ def _pathDiagram(deps, sitename: str, pathId: str, ports: list[tuple[str, str]],
         return _problem(IntentError(503, "topology-unavailable", "Topology unavailable", "The site topology is not available. Retry later."))
     if not diagram["nodes"]:
         return _problem(IntentError(404, "no-devices", "No devices", "No topology devices match the path."))
-    return JSONResponse(content=diagram)
+    return diagram
+
+
+def _pathDiagram(deps, sitename: str, pathId: str, ports: list[tuple[str, str]], vlan: int, view: str) -> Response:
+    """Diagram JSON for the preview/intent endpoints."""
+    out = _buildPathDiagram(deps, sitename, pathId, ports, vlan, view)
+    return out if isinstance(out, Response) else JSONResponse(content=out)
+
+
+def _legacyPathHtml(deps, sitename: str, pathId: str, ports: list[tuple[str, str]], vlan: int, view: str) -> Response:
+    """The same diagram on the deprecated archify URLs, as a viewer page."""
+    out = _buildPathDiagram(deps, sitename, pathId, ports, vlan, view)
+    return out if isinstance(out, Response) else HTMLResponse(content=viewerHtml(out), headers=legacyHeaders(sitename))
 
 
 @router.post(
@@ -556,6 +568,32 @@ async def previewDiagram(
     except ValidationError as ex:
         return JSONResponse(status_code=422, content=validationProblem(ex), media_type=PROBLEM_TYPE)
     return _pathDiagram(deps, sitename, "preview", [(hop.node, hop.port) for hop in req.path], req.vlan_tag, req.view)
+
+
+@router.post(
+    "/{sitename}/topo/archify/preview",
+    summary="Preview a path diagram HTML (deprecated alias of /topo/graph/preview)",
+    description="Deprecated: serves the same diagram as /topo/graph/preview, as an HTML page.",
+    tags=["Intents"],
+    deprecated=True,
+    openapi_extra=_bodyDoc("application/json", 'Body {"path": [{"node", "port"}], "vlan_tag": 1-4094, "view": "full"|"graph"}.'),
+    responses={200: {"description": "Diagram HTML page", "content": {"text/html": {}}}, **DEFAULT_RESPONSES},
+)
+async def previewLegacy(
+    request: Request,
+    sitename: str = Path(..., description="The site name.", examples=[startupConfig.get("SITENAME", "default")]),
+    deps=Depends(apiReadDeps),
+    _forbid=Depends(forbidExtraQueryParams()),
+):
+    """Deprecated alias of the preview endpoint returning the viewer page."""
+    checkSite(deps, sitename)
+    try:
+        req = PreviewRequest.model_validate(await _readJson(request, "application/json"))
+    except IntentError as ex:
+        return _problem(ex)
+    except ValidationError as ex:
+        return JSONResponse(status_code=422, content=validationProblem(ex), media_type=PROBLEM_TYPE)
+    return _legacyPathHtml(deps, sitename, "preview", [(hop.node, hop.port) for hop in req.path], req.vlan_tag, req.view)
 
 
 @router.get(
@@ -750,3 +788,29 @@ async def patchIntent(
     _persist(dbI, row["uid"], starttime=start, endtime=end, resolved=json.dumps(resolved), version=row["version"] + 1, history=json.dumps(history))
     final = _getRow(dbI, sitename, row["uid"])
     return _json(request, _record(deriveState(dbI, final, now), sitename), headers={"ETag": _etag(final)})
+
+
+@router.get(
+    "/{sitename}/intents/{intent_id}/archify",
+    summary="Get the intent diagram HTML (deprecated alias of /intents/{intent_id}/diagram)",
+    description="Deprecated: serves the stored intent path diagram as an HTML page.",
+    tags=["Intents"],
+    deprecated=True,
+    responses={200: {"description": "Diagram HTML page", "content": {"text/html": {}}}, **DEFAULT_RESPONSES},
+)
+async def getIntentLegacyHtml(
+    sitename: str = Path(..., description="The site name.", examples=[startupConfig.get("SITENAME", "default")]),
+    intent_id: str = Path(..., max_length=255, description="The intent id."),
+    view: Literal["full", "graph"] = Query("full", description="full: diagram with cards; graph: the diagram only."),
+    deps=Depends(apiReadDeps),
+    _forbid=Depends(forbidExtraQueryParams("view")),
+):
+    """Deprecated alias returning the viewer page for a stored intent path."""
+    checkSite(deps, sitename)
+    row = _getRow(deps["dbI"], sitename, intent_id)
+    if row is None:
+        return _problem(_notFound())
+    conns = json.loads(row["resolved"]).get("connections") or []
+    if not conns:
+        return _problem(IntentError(404, "path-unavailable", "Path unavailable", "The intent has no resolved path."))
+    return _legacyPathHtml(deps, sitename, row["uid"], [(hop["node"], hop["port"]) for hop in conns[0]["path"]], conns[0]["vlan_tag"], view)
