@@ -18,6 +18,13 @@ ARG GITBRANS=master
 WORKDIR /opt/siterm/sitermcode
 RUN git clone -b $GITBR https://github.com/$GITORG/$GITREPO
 WORKDIR /opt/siterm/sitermcode/siterm/
+
+# The topology viewer is built from src/topology-ui; the image ships the bundle, the repository the source.
+RUN curl -fsSL https://registry.npmjs.org/npm/-/npm-10.9.3.tgz | tar -xz -C /opt && \
+    ln -sf /opt/package/bin/npm /usr/local/bin/npm && \
+    cd src/topology-ui && npm ci --no-audit --no-fund && npm run build && \
+    rm -rf node_modules && rm -rf /opt/package
+
 RUN pip3 install --no-cache-dir -r requirements-sitefe.txt --upgrade || exit $?
 RUN ./pre-install.sh "$RELEASE" && mv setup-sitefe.py setup.py && pip3 install --no-cache-dir . -v || exit $?
 # Install all data files needed for FE - httpd, cron, web files

@@ -262,8 +262,8 @@ def viewerHtml(diagram):
 LEGACY_HEADERS = {
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
-    # Opaque origin: the viewer is our own code, but keep the isolation the old renderer had.
-    "Content-Security-Policy": "sandbox allow-scripts allow-downloads",
+    # The viewer is our own code, but it needs its own origin for the fonts and the download.
+    "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads",
     "Deprecation": "true",
     "Sunset": "Wed, 17 Feb 2027 00:00:00 GMT",
 }
