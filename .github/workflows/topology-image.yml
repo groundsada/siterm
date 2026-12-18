@@ -4,6 +4,11 @@ name: "SiteRM frontend image (topology canary)"
 # Unlike dev-fe-image.yml this workflow only builds and pushes: it never triggers a deploy.
 
 on:
+  push:
+    branches: ['feature/archify-parity-react-flow']
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
   workflow_dispatch:
     inputs:
       branch:
@@ -27,6 +32,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/groundsada/siterm-fe
+      BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
+      TAG: ${{ github.event.inputs.tag || format('topology-parity-{0}', github.sha) }}
+      RELEASE: ${{ github.event.inputs.release || 'latest' }}
     steps:
       - name: Checkout siterm-startup
         uses: actions/checkout@v5
@@ -40,7 +50,7 @@ jobs:
         with:
           repository: groundsada/siterm
           path: siterm
-          ref: ${{ github.event.inputs.branch }}
+          ref: ${{ env.BRANCH }}
 
       - name: Login to GHCR
         uses: docker/login-action@v3
@@ -57,15 +67,15 @@ jobs:
           platforms: linux/amd64
           push: true
           provenance: false
-          tags: ghcr.io/groundsada/siterm-fe:${{ github.event.inputs.tag }}
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
           build-args: |
-            RELEASE=${{ github.event.inputs.release }}
+            RELEASE=${{ env.RELEASE }}
             GITORG=groundsada
             GITREPO=siterm
-            GITBR=${{ github.event.inputs.branch }}
+            GITBR=${{ env.BRANCH }}
             GITBRANS=master
 
       - name: Report the image
         run: |
-          echo "ghcr.io/groundsada/siterm-fe:${{ github.event.inputs.tag }}" >> "$GITHUB_STEP_SUMMARY"
-          docker buildx imagetools inspect ghcr.io/groundsada/siterm-fe:${{ github.event.inputs.tag }}
+          echo "${{ env.IMAGE }}:${{ env.TAG }}" >> "$GITHUB_STEP_SUMMARY"
+          docker buildx imagetools inspect "${{ env.IMAGE }}:${{ env.TAG }}"
