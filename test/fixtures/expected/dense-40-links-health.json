@@ -1,0 +1,1344 @@
+{
+ "fixture": "synthetic/dense-40-links.json",
+ "sitename": "dense-40-links",
+ "filters": {},
+ "health": {
+  "frontend": [
+   {
+    "service": "SiteRM-FE",
+    "state": "OK",
+    "detail": ""
+   },
+   {
+    "service": "SNMPMonitor",
+    "state": "WARNING",
+    "detail": "slow"
+   }
+  ],
+  "hosts": {
+   "h00": [
+    {
+     "service": "Agent",
+     "state": "FAILED",
+     "detail": "unit test failure"
+    }
+   ],
+   "h01": [
+    {
+     "service": "Agent",
+     "state": "WARNING",
+     "detail": ""
+    },
+    {
+     "service": "SNMP",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h02": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h03": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h04": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h05": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h06": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h07": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h08": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h09": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h10": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h11": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h12": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h13": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h14": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h15": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h16": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h17": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h18": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "h19": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ],
+   "ghost-host": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ]
+  }
+ },
+ "cards": true,
+ "golden": {
+  "subtitle": "1 switch, 20 servers, 0 WAN peers; frontend WARNING",
+  "nodes": {
+   "sw0": {
+    "pos": [
+     1374,
+     100
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "40 links"
+   },
+   "h00": {
+    "pos": [
+     60,
+     467
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent FAILED"
+   },
+   "h01": {
+    "pos": [
+     498,
+     467
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent WARNING"
+   },
+   "h02": {
+    "pos": [
+     936,
+     467
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h03": {
+    "pos": [
+     1374,
+     467
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h04": {
+    "pos": [
+     1812,
+     467
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h05": {
+    "pos": [
+     2250,
+     467
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h06": {
+    "pos": [
+     2688,
+     467
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h07": {
+    "pos": [
+     3126,
+     467
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h08": {
+    "pos": [
+     60,
+     669
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h09": {
+    "pos": [
+     498,
+     669
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h10": {
+    "pos": [
+     936,
+     669
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h11": {
+    "pos": [
+     1374,
+     669
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h12": {
+    "pos": [
+     1812,
+     669
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h13": {
+    "pos": [
+     2250,
+     669
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h14": {
+    "pos": [
+     2688,
+     669
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h15": {
+    "pos": [
+     3126,
+     669
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h16": {
+    "pos": [
+     936,
+     829
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h17": {
+    "pos": [
+     1374,
+     829
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h18": {
+    "pos": [
+     1812,
+     829
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   },
+   "h19": {
+    "pos": [
+     2250,
+     829
+    ],
+    "size": [
+     360,
+     60
+    ],
+    "sublabel": "2 links, agent OK"
+   }
+  },
+  "edges": [
+   {
+    "id": "e0",
+    "lines": [
+     {
+      "d": "M 1399 160 L 1399 327 Q 1399 333 1393 333 L 250.5 333 Q 244.5 333 244.5 339 L 244.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h00:eth1 <-> sw0:Ethernet21 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1390 160 L 1390 318 Q 1390 324 1384 324 L 241.5 324 Q 235.5 324 235.5 330 L 235.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h00:eth0 <-> sw0:Ethernet1 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1399.0,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 244.5,
+      "cy": 459.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e1",
+    "lines": [
+     {
+      "d": "M 1432.6 160 L 1432.6 357 Q 1432.6 363 1426.6 363 L 688.5 363 Q 682.5 363 682.5 369 L 682.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h01:eth1 <-> sw0:Ethernet22 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1423.6 160 L 1423.6 348 Q 1423.6 354 1417.6 354 L 679.5 354 Q 673.5 354 673.5 360 L 673.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h01:eth0 <-> sw0:Ethernet2 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1432.578947368421,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 682.5,
+      "cy": 459.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "lines": [
+     {
+      "d": "M 1466.2 160 L 1466.2 387 Q 1466.2 393 1460.2 393 L 1126.5 393 Q 1120.5 393 1120.5 399 L 1120.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h02:eth1 <-> sw0:Ethernet23 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1457.2 160 L 1457.2 378 Q 1457.2 384 1451.2 384 L 1117.5 384 Q 1111.5 384 1111.5 390 L 1111.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h02:eth0 <-> sw0:Ethernet3 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1466.157894736842,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1120.5,
+      "cy": 459.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e3",
+    "lines": [
+     {
+      "d": "M 1550.1 160 L 1550.1 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h03:eth1 <-> sw0:Ethernet24 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1541.1 160 L 1541.1 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h03:eth0 <-> sw0:Ethernet4 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1550.1052631578948,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1550.1052631578948,
+      "cy": 459.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e4",
+    "lines": [
+     {
+      "d": "M 1600.5 160 L 1600.5 273 Q 1600.5 279 1606.5 279 L 1990.5 279 Q 1996.5 279 1996.5 285 L 1996.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h04:eth1 <-> sw0:Ethernet25 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1591.5 160 L 1591.5 282 Q 1591.5 288 1597.5 288 L 1981.5 288 Q 1987.5 288 1987.5 294 L 1987.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h04:eth0 <-> sw0:Ethernet5 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1600.4736842105262,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1996.5,
+      "cy": 459.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e5",
+    "lines": [
+     {
+      "d": "M 1650.8 160 L 1650.8 228 Q 1650.8 234 1656.8 234 L 2428.5 234 Q 2434.5 234 2434.5 240 L 2434.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h05:eth1 <-> sw0:Ethernet26 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1641.8 160 L 1641.8 237 Q 1641.8 243 1647.8 243 L 2419.5 243 Q 2425.5 243 2425.5 249 L 2425.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h05:eth0 <-> sw0:Ethernet6 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1650.842105263158,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 2434.5,
+      "cy": 459.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e6",
+    "lines": [
+     {
+      "d": "M 1684.4 160 L 1684.4 198 Q 1684.4 204 1690.4 204 L 2866.5 204 Q 2872.5 204 2872.5 210 L 2872.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h06:eth1 <-> sw0:Ethernet27 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1675.4 160 L 1675.4 207 Q 1675.4 213 1681.4 213 L 2857.5 213 Q 2863.5 213 2863.5 219 L 2863.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h06:eth0 <-> sw0:Ethernet7 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1684.421052631579,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 2872.5,
+      "cy": 459.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e7",
+    "lines": [
+     {
+      "d": "M 1718 160 L 1718 168 Q 1718 174 1724 174 L 3304.5 174 Q 3310.5 174 3310.5 180 L 3310.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h07:eth1 <-> sw0:Ethernet28 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1709 160 L 1709 177 Q 1709 183 1715 183 L 3295.5 183 Q 3301.5 183 3301.5 189 L 3301.5 467",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h07:eth0 <-> sw0:Ethernet8 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1718.0,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 3310.5,
+      "cy": 459.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e8",
+    "lines": [
+     {
+      "d": "M 1415.8 160 L 1415.8 342 Q 1415.8 348 1409.8 348 L 469.5 348 Q 463.5 348 463.5 354 L 463.5 619 Q 463.5 625 457.5 625 L 250.5 625 Q 244.5 625 244.5 631 L 244.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h08:eth1 <-> sw0:Ethernet29 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1406.8 160 L 1406.8 333 Q 1406.8 339 1400.8 339 L 460.5 339 Q 454.5 339 454.5 345 L 454.5 610 Q 454.5 616 448.5 616 L 241.5 616 Q 235.5 616 235.5 622 L 235.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h08:eth0 <-> sw0:Ethernet9 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1415.7894736842106,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 244.5,
+      "cy": 661.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e9",
+    "lines": [
+     {
+      "d": "M 1449.4 160 L 1449.4 372 Q 1449.4 378 1443.4 378 L 907.5 378 Q 901.5 378 901.5 384 L 901.5 634 Q 901.5 640 895.5 640 L 688.5 640 Q 682.5 640 682.5 646 L 682.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h09:eth1 <-> sw0:Ethernet30 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1440.4 160 L 1440.4 363 Q 1440.4 369 1434.4 369 L 898.5 369 Q 892.5 369 892.5 375 L 892.5 625 Q 892.5 631 886.5 631 L 679.5 631 Q 673.5 631 673.5 637 L 673.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h09:eth0 <-> sw0:Ethernet10 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1449.3684210526317,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 682.5,
+      "cy": 661.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e10",
+    "lines": [
+     {
+      "d": "M 1482.9 160 L 1482.9 402 Q 1482.9 408 1476.9 408 L 1323 408 Q 1317 408 1317 414 L 1317 649 Q 1317 655 1311 655 L 1126.5 655 Q 1120.5 655 1120.5 661 L 1120.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h10:eth1 <-> sw0:Ethernet31 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1473.9 160 L 1473.9 393 Q 1473.9 399 1467.9 399 L 1314 399 Q 1308 399 1308 405 L 1308 640 Q 1308 646 1302 646 L 1117.5 646 Q 1111.5 646 1111.5 652 L 1111.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h10:eth0 <-> sw0:Ethernet11 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1482.9473684210527,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1120.5,
+      "cy": 661.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e11",
+    "lines": [
+     {
+      "d": "M 1499.7 160 L 1499.7 417 Q 1499.7 423 1493.7 423 L 1338 423 Q 1332 423 1332 429 L 1332 595 Q 1332 601 1338 601 L 1552.5 601 Q 1558.5 601 1558.5 607 L 1558.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h11:eth1 <-> sw0:Ethernet32 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1490.7 160 L 1490.7 408 Q 1490.7 414 1484.7 414 L 1329 414 Q 1323 414 1323 420 L 1323 604 Q 1323 610 1329 610 L 1543.5 610 Q 1549.5 610 1549.5 616 L 1549.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h11:eth0 <-> sw0:Ethernet12 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1499.7368421052631,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1558.5,
+      "cy": 661.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e12",
+    "lines": [
+     {
+      "d": "M 1566.9 160 L 1566.9 303 Q 1566.9 309 1572.9 309 L 1764 309 Q 1770 309 1770 315 L 1770 580 Q 1770 586 1776 586 L 1990.5 586 Q 1996.5 586 1996.5 592 L 1996.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h12:eth1 <-> sw0:Ethernet33 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1557.9 160 L 1557.9 312 Q 1557.9 318 1563.9 318 L 1755 318 Q 1761 318 1761 324 L 1761 589 Q 1761 595 1767 595 L 1981.5 595 Q 1987.5 595 1987.5 601 L 1987.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h12:eth0 <-> sw0:Ethernet13 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1566.8947368421052,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1996.5,
+      "cy": 661.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e13",
+    "lines": [
+     {
+      "d": "M 1617.3 160 L 1617.3 258 Q 1617.3 264 1623.3 264 L 2202 264 Q 2208 264 2208 270 L 2208 565 Q 2208 571 2214 571 L 2428.5 571 Q 2434.5 571 2434.5 577 L 2434.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h13:eth1 <-> sw0:Ethernet34 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1608.3 160 L 1608.3 267 Q 1608.3 273 1614.3 273 L 2193 273 Q 2199 273 2199 279 L 2199 574 Q 2199 580 2205 580 L 2419.5 580 Q 2425.5 580 2425.5 586 L 2425.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h13:eth0 <-> sw0:Ethernet14 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1617.2631578947369,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 2434.5,
+      "cy": 661.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e14",
+    "lines": [
+     {
+      "d": "M 1667.6 160 L 1667.6 213 Q 1667.6 219 1673.6 219 L 2647.5 219 Q 2653.5 219 2653.5 225 L 2653.5 550 Q 2653.5 556 2659.5 556 L 2866.5 556 Q 2872.5 556 2872.5 562 L 2872.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h14:eth1 <-> sw0:Ethernet35 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1658.6 160 L 1658.6 222 Q 1658.6 228 1664.6 228 L 2638.5 228 Q 2644.5 228 2644.5 234 L 2644.5 559 Q 2644.5 565 2650.5 565 L 2857.5 565 Q 2863.5 565 2863.5 571 L 2863.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h14:eth0 <-> sw0:Ethernet15 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1667.6315789473683,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 2872.5,
+      "cy": 661.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e15",
+    "lines": [
+     {
+      "d": "M 1701.2 160 L 1701.2 183 Q 1701.2 189 1707.2 189 L 3085.5 189 Q 3091.5 189 3091.5 195 L 3091.5 535 Q 3091.5 541 3097.5 541 L 3304.5 541 Q 3310.5 541 3310.5 547 L 3310.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h15:eth1 <-> sw0:Ethernet36 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1692.2 160 L 1692.2 192 Q 1692.2 198 1698.2 198 L 3076.5 198 Q 3082.5 198 3082.5 204 L 3082.5 544 Q 3082.5 550 3088.5 550 L 3295.5 550 Q 3301.5 550 3301.5 556 L 3301.5 669",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h15:eth0 <-> sw0:Ethernet16 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1701.2105263157894,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 3310.5,
+      "cy": 661.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e16",
+    "lines": [
+     {
+      "d": "M 1516.5 160 L 1516.5 432 Q 1516.5 438 1510.5 438 L 1353 438 Q 1347 438 1347 444 L 1347 800 Q 1347 806 1341 806 L 1126.5 806 Q 1120.5 806 1120.5 812 L 1120.5 829",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h16:eth1 <-> sw0:Ethernet37 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1507.5 160 L 1507.5 423 Q 1507.5 429 1501.5 429 L 1344 429 Q 1338 429 1338 435 L 1338 791 Q 1338 797 1332 797 L 1117.5 797 Q 1111.5 797 1111.5 803 L 1111.5 829",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h16:eth0 <-> sw0:Ethernet17 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1516.5263157894738,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1120.5,
+      "cy": 821.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e17",
+    "lines": [
+     {
+      "d": "M 1533.3 160 L 1533.3 447 Q 1533.3 453 1527.3 453 L 1368 453 Q 1362 453 1362 459 L 1362 776 Q 1362 782 1368 782 L 1552.5 782 Q 1558.5 782 1558.5 788 L 1558.5 829",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h17:eth1 <-> sw0:Ethernet38 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1524.3 160 L 1524.3 438 Q 1524.3 444 1518.3 444 L 1359 444 Q 1353 444 1353 450 L 1353 785 Q 1353 791 1359 791 L 1543.5 791 Q 1549.5 791 1549.5 797 L 1549.5 829",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h17:eth0 <-> sw0:Ethernet18 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1533.3157894736842,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1558.5,
+      "cy": 821.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e18",
+    "lines": [
+     {
+      "d": "M 1583.7 160 L 1583.7 288 Q 1583.7 294 1589.7 294 L 1779 294 Q 1785 294 1785 300 L 1785 761 Q 1785 767 1791 767 L 1990.5 767 Q 1996.5 767 1996.5 773 L 1996.5 829",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h18:eth1 <-> sw0:Ethernet39 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1574.7 160 L 1574.7 297 Q 1574.7 303 1580.7 303 L 1770 303 Q 1776 303 1776 309 L 1776 770 Q 1776 776 1782 776 L 1981.5 776 Q 1987.5 776 1987.5 782 L 1987.5 829",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h18:eth0 <-> sw0:Ethernet19 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1583.6842105263158,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 1996.5,
+      "cy": 821.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   },
+   {
+    "id": "e19",
+    "lines": [
+     {
+      "d": "M 1634.1 160 L 1634.1 243 Q 1634.1 249 1640.1 249 L 2217 249 Q 2223 249 2223 255 L 2223 746 Q 2223 752 2229 752 L 2428.5 752 Q 2434.5 752 2434.5 758 L 2434.5 829",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h19:eth1 <-> sw0:Ethernet40 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 1625.1 160 L 1625.1 252 Q 1625.1 258 1631.1 258 L 2208 258 Q 2214 258 2214 264 L 2214 755 Q 2214 761 2220 761 L 2419.5 761 Q 2425.5 761 2425.5 767 L 2425.5 829",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h19:eth0 <-> sw0:Ethernet20 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 1634.0526315789473,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 2434.5,
+      "cy": 821.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "id": "server0",
+    "state": "FAILED",
+    "title": "h00: Agent FAILED - unit test failure",
+    "x": 410,
+    "y": 477
+   },
+   {
+    "id": "server1",
+    "state": "WARNING",
+    "title": "h01: Agent WARNING",
+    "x": 848,
+    "y": 477
+   },
+   {
+    "id": "server10",
+    "state": "OK",
+    "title": "h10: OK",
+    "x": 1286,
+    "y": 679
+   },
+   {
+    "id": "server11",
+    "state": "OK",
+    "title": "h11: OK",
+    "x": 1724,
+    "y": 679
+   },
+   {
+    "id": "server12",
+    "state": "OK",
+    "title": "h12: OK",
+    "x": 2162,
+    "y": 679
+   },
+   {
+    "id": "server13",
+    "state": "OK",
+    "title": "h13: OK",
+    "x": 2600,
+    "y": 679
+   },
+   {
+    "id": "server14",
+    "state": "OK",
+    "title": "h14: OK",
+    "x": 3038,
+    "y": 679
+   },
+   {
+    "id": "server15",
+    "state": "OK",
+    "title": "h15: OK",
+    "x": 3476,
+    "y": 679
+   },
+   {
+    "id": "server16",
+    "state": "OK",
+    "title": "h16: OK",
+    "x": 1286,
+    "y": 839
+   },
+   {
+    "id": "server17",
+    "state": "OK",
+    "title": "h17: OK",
+    "x": 1724,
+    "y": 839
+   },
+   {
+    "id": "server18",
+    "state": "OK",
+    "title": "h18: OK",
+    "x": 2162,
+    "y": 839
+   },
+   {
+    "id": "server19",
+    "state": "OK",
+    "title": "h19: OK",
+    "x": 2600,
+    "y": 839
+   },
+   {
+    "id": "server2",
+    "state": "OK",
+    "title": "h02: OK",
+    "x": 1286,
+    "y": 477
+   },
+   {
+    "id": "server3",
+    "state": "OK",
+    "title": "h03: OK",
+    "x": 1724,
+    "y": 477
+   },
+   {
+    "id": "server4",
+    "state": "OK",
+    "title": "h04: OK",
+    "x": 2162,
+    "y": 477
+   },
+   {
+    "id": "server5",
+    "state": "OK",
+    "title": "h05: OK",
+    "x": 2600,
+    "y": 477
+   },
+   {
+    "id": "server6",
+    "state": "OK",
+    "title": "h06: OK",
+    "x": 3038,
+    "y": 477
+   },
+   {
+    "id": "server7",
+    "state": "OK",
+    "title": "h07: OK",
+    "x": 3476,
+    "y": 477
+   },
+   {
+    "id": "server8",
+    "state": "OK",
+    "title": "h08: OK",
+    "x": 410,
+    "y": 679
+   },
+   {
+    "id": "server9",
+    "state": "OK",
+    "title": "h09: OK",
+    "x": 848,
+    "y": 679
+   }
+  ],
+  "cards": [
+   {
+    "dot": "slate",
+    "title": "Link speed",
+    "items": [
+     "<=10G",
+     "25G",
+     "40-50G",
+     "100G",
+     "200G",
+     "400G",
+     "800G+",
+     "unknown",
+     "down",
+     "port-channel (ring)"
+    ]
+   },
+   {
+    "dot": "slate",
+    "title": "Node health",
+    "items": [
+     "OK",
+     "UNKNOWN (no recent report)",
+     "WARNING",
+     "FAILED"
+    ]
+   },
+   {
+    "dot": "amber",
+    "title": "Frontend services",
+    "items": [
+     "SiteRM-FE: OK",
+     "SNMPMonitor: WARNING - slow"
+    ]
+   },
+   {
+    "dot": "rose",
+    "title": "Device issues",
+    "items": [
+     "h00: Agent FAILED - unit test failure",
+     "h01: Agent WARNING"
+    ]
+   },
+   {
+    "dot": "slate",
+    "title": "Links",
+    "items": [
+     "h00:eth0 <-> sw0:Ethernet1 (100G)",
+     "h00:eth1 <-> sw0:Ethernet21 (100G, Po1, bond0)",
+     "h01:eth0 <-> sw0:Ethernet2 (100G)",
+     "h01:eth1 <-> sw0:Ethernet22 (100G, Po1, bond0)",
+     "h02:eth0 <-> sw0:Ethernet3 (100G)",
+     "h02:eth1 <-> sw0:Ethernet23 (100G, Po1, bond0)",
+     "h03:eth0 <-> sw0:Ethernet4 (100G)",
+     "h03:eth1 <-> sw0:Ethernet24 (100G, Po1, bond0)",
+     "h04:eth0 <-> sw0:Ethernet5 (100G)",
+     "h04:eth1 <-> sw0:Ethernet25 (100G, Po1, bond0)",
+     "h05:eth0 <-> sw0:Ethernet6 (100G)",
+     "h05:eth1 <-> sw0:Ethernet26 (100G, Po1, bond0)",
+     "h06:eth0 <-> sw0:Ethernet7 (100G)",
+     "h06:eth1 <-> sw0:Ethernet27 (100G, Po1, bond0)",
+     "h07:eth0 <-> sw0:Ethernet8 (100G)",
+     "h07:eth1 <-> sw0:Ethernet28 (100G, Po1, bond0)",
+     "h08:eth0 <-> sw0:Ethernet9 (100G)",
+     "h08:eth1 <-> sw0:Ethernet29 (100G, Po1, bond0)",
+     "h09:eth0 <-> sw0:Ethernet10 (100G)",
+     "h09:eth1 <-> sw0:Ethernet30 (100G, Po1, bond0)",
+     "h10:eth0 <-> sw0:Ethernet11 (100G)",
+     "h10:eth1 <-> sw0:Ethernet31 (100G, Po1, bond0)",
+     "h11:eth0 <-> sw0:Ethernet12 (100G)",
+     "h11:eth1 <-> sw0:Ethernet32 (100G, Po1, bond0)",
+     "h12:eth0 <-> sw0:Ethernet13 (100G)",
+     "h12:eth1 <-> sw0:Ethernet33 (100G, Po1, bond0)",
+     "h13:eth0 <-> sw0:Ethernet14 (100G)",
+     "h13:eth1 <-> sw0:Ethernet34 (100G, Po1, bond0)",
+     "h14:eth0 <-> sw0:Ethernet15 (100G)",
+     "h14:eth1 <-> sw0:Ethernet35 (100G, Po1, bond0)",
+     "h15:eth0 <-> sw0:Ethernet16 (100G)",
+     "h15:eth1 <-> sw0:Ethernet36 (100G, Po1, bond0)",
+     "h16:eth0 <-> sw0:Ethernet17 (100G)",
+     "h16:eth1 <-> sw0:Ethernet37 (100G, Po1, bond0)",
+     "h17:eth0 <-> sw0:Ethernet18 (100G)",
+     "h17:eth1 <-> sw0:Ethernet38 (100G, Po1, bond0)",
+     "h18:eth0 <-> sw0:Ethernet19 (100G)",
+     "h18:eth1 <-> sw0:Ethernet39 (100G, Po1, bond0)",
+     "h19:eth0 <-> sw0:Ethernet20 (100G)",
+     "h19:eth1 <-> sw0:Ethernet40 (100G, Po1, bond0)"
+    ]
+   }
+  ]
+ }
+}

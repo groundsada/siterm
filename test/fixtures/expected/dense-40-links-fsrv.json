@@ -1,0 +1,103 @@
+{
+ "fixture": "synthetic/dense-40-links.json",
+ "sitename": "dense-40-links",
+ "filters": {
+  "switch": [],
+  "server": [
+   "h00"
+  ]
+ },
+ "health": null,
+ "cards": true,
+ "golden": {
+  "subtitle": "1 switch, 1 server, 0 WAN peers",
+  "nodes": {
+   "sw0": {
+    "pos": [
+     60,
+     100
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "sublabel": "2 links"
+   },
+   "h00": {
+    "pos": [
+     60,
+     310
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "sublabel": "2 links"
+   }
+  },
+  "edges": [
+   {
+    "id": "e0",
+    "lines": [
+     {
+      "d": "M 134.5 160 L 134.5 310",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h00:eth1 <-> sw0:Ethernet21 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 125.5 160 L 125.5 310",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "h00:eth0 <-> sw0:Ethernet1 (100G)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 134.5,
+      "cy": 168.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "Po1: 1 x 100G"
+     },
+     {
+      "cx": 134.5,
+      "cy": 302.0,
+      "rx": 4.0,
+      "ry": 3.5,
+      "title": "bond0: 1 x 100G"
+     }
+    ]
+   }
+  ],
+  "marks": [],
+  "cards": [
+   {
+    "dot": "slate",
+    "title": "Link speed",
+    "items": [
+     "<=10G",
+     "25G",
+     "40-50G",
+     "100G",
+     "200G",
+     "400G",
+     "800G+",
+     "unknown",
+     "down",
+     "port-channel (ring)"
+    ]
+   },
+   {
+    "dot": "slate",
+    "title": "Links",
+    "items": [
+     "h00:eth0 <-> sw0:Ethernet1 (100G)",
+     "h00:eth1 <-> sw0:Ethernet21 (100G, Po1, bond0)"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "fixture": "synthetic/only-lan.json",
+ "sitename": "only-lan",
+ "filters": {},
+ "health": null,
+ "cards": false,
+ "golden": {
+  "subtitle": "1 switch, 0 servers, 0 WAN peers",
+  "nodes": {
+   "sw0": {
+    "pos": [
+     60,
+     100
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "sublabel": "no links"
+   }
+  },
+  "edges": [],
+  "marks": [],
+  "cards": []
+ }
+}

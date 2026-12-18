@@ -1,0 +1,106 @@
+{
+ "fixture": "synthetic/lag-with-spaces.json",
+ "sitename": "lag-with-spaces",
+ "filters": {},
+ "health": null,
+ "cards": true,
+ "golden": {
+  "subtitle": "1 switch, 1 server, 0 WAN peers",
+  "nodes": {
+   "sw0": {
+    "pos": [
+     60,
+     100
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "sublabel": "3 links"
+   },
+   "host0": {
+    "pos": [
+     60,
+     310
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "sublabel": "3 links"
+   }
+  },
+  "edges": [
+   {
+    "id": "e0",
+    "lines": [
+     {
+      "d": "M 134 160 L 134 310",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "host0:eth 0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 130 160 L 130 310",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "host0:eth 1 <-> sw0:Ethernet 2 (100G, Po1, bond0)",
+      "off": false
+     },
+     {
+      "d": "M 126 160 L 126 310",
+      "cls": "s100g",
+      "width": 2.2,
+      "title": "host0:eth 2 <-> sw0:Ethernet3/1 (100G, Po1, bond0)",
+      "off": false
+     }
+    ],
+    "rings": [
+     {
+      "cx": 130.0,
+      "cy": 168.0,
+      "rx": 8.0,
+      "ry": 3.5,
+      "title": "Po1: 3 x 100G"
+     },
+     {
+      "cx": 130.0,
+      "cy": 302.0,
+      "rx": 8.0,
+      "ry": 3.5,
+      "title": "bond0: 3 x 100G"
+     }
+    ]
+   }
+  ],
+  "marks": [],
+  "cards": [
+   {
+    "dot": "slate",
+    "title": "Link speed",
+    "items": [
+     "<=10G",
+     "25G",
+     "40-50G",
+     "100G",
+     "200G",
+     "400G",
+     "800G+",
+     "unknown",
+     "down",
+     "port-channel (ring)"
+    ]
+   },
+   {
+    "dot": "slate",
+    "title": "Links",
+    "items": [
+     "host0:eth 0 <-> sw0:Ethernet1 (100G, Po1, bond0)",
+     "host0:eth 1 <-> sw0:Ethernet 2 (100G, Po1, bond0)",
+     "host0:eth 2 <-> sw0:Ethernet3/1 (100G, Po1, bond0)"
+    ]
+   }
+  ]
+ }
+}

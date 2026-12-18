@@ -1,0 +1,43 @@
+{
+ "fixture": "synthetic/only-lan.json",
+ "sitename": "only-lan",
+ "filters": {},
+ "health": null,
+ "cards": true,
+ "golden": {
+  "subtitle": "1 switch, 0 servers, 0 WAN peers",
+  "nodes": {
+   "sw0": {
+    "pos": [
+     60,
+     100
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "sublabel": "no links"
+   }
+  },
+  "edges": [],
+  "marks": [],
+  "cards": [
+   {
+    "dot": "slate",
+    "title": "Link speed",
+    "items": [
+     "<=10G",
+     "25G",
+     "40-50G",
+     "100G",
+     "200G",
+     "400G",
+     "800G+",
+     "unknown",
+     "down",
+     "port-channel (ring)"
+    ]
+   }
+  ]
+ }
+}

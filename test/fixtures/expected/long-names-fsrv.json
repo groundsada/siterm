@@ -1,0 +1,80 @@
+{
+ "fixture": "synthetic/long-names.json",
+ "sitename": "long-names",
+ "filters": {
+  "switch": [],
+  "server": [
+   "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu"
+  ]
+ },
+ "health": null,
+ "cards": true,
+ "golden": {
+  "subtitle": "1 switch, 1 server, 0 WAN peers",
+  "nodes": {
+   "sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy": {
+    "pos": [
+     60,
+     100
+    ],
+    "size": [
+     588,
+     60
+    ],
+    "sublabel": "1 link"
+   },
+   "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu": {
+    "pos": [
+     60,
+     310
+    ],
+    "size": [
+     588,
+     60
+    ],
+    "sublabel": "1 link"
+   }
+  },
+  "edges": [
+   {
+    "id": "e0",
+    "lines": [
+     {
+      "d": "M 354 160 L 354 310",
+      "cls": "s25g",
+      "width": 1.6,
+      "title": "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 <-> sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 (25G)",
+      "off": false
+     }
+    ],
+    "rings": []
+   }
+  ],
+  "marks": [],
+  "cards": [
+   {
+    "dot": "slate",
+    "title": "Link speed",
+    "items": [
+     "<=10G",
+     "25G",
+     "40-50G",
+     "100G",
+     "200G",
+     "400G",
+     "800G+",
+     "unknown",
+     "down",
+     "port-channel (ring)"
+    ]
+   },
+   {
+    "dot": "slate",
+    "title": "Links",
+    "items": [
+     "host-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.example-university.edu:eth0 <-> sw-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy:Ethernet1 (25G)"
+    ]
+   }
+  ]
+ }
+}

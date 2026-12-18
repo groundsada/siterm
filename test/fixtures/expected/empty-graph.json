@@ -1,0 +1,14 @@
+{
+ "fixture": "synthetic/empty.json",
+ "sitename": "empty",
+ "filters": {},
+ "health": null,
+ "cards": false,
+ "golden": {
+  "subtitle": "0 switches, 0 servers, 0 WAN peers",
+  "nodes": {},
+  "edges": [],
+  "marks": [],
+  "cards": []
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "fixture": "synthetic/fetch-errors.json",
+ "sitename": "fetch-errors",
+ "filters": {},
+ "health": {
+  "frontend": [
+   {
+    "service": "SiteRM-FE",
+    "state": "OK",
+    "detail": ""
+   },
+   {
+    "service": "SNMPMonitor",
+    "state": "WARNING",
+    "detail": "slow"
+   }
+  ],
+  "hosts": {
+   "host0": [
+    {
+     "service": "Agent",
+     "state": "FAILED",
+     "detail": "unit test failure"
+    }
+   ],
+   "ghost-host": [
+    {
+     "service": "Agent",
+     "state": "OK",
+     "detail": ""
+    }
+   ]
+  }
+ },
+ "cards": true,
+ "golden": {
+  "subtitle": "1 switch, 1 server, 0 WAN peers; frontend WARNING",
+  "nodes": {
+   "sw0": {
+    "pos": [
+     60,
+     100
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "sublabel": "1 link, fetch error"
+   },
+   "host0": {
+    "pos": [
+     60,
+     310
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "sublabel": "1 link, agent FAILED"
+   }
+  },
+  "edges": [
+   {
+    "id": "e0",
+    "lines": [
+     {
+      "d": "M 130 160 L 130 310",
+      "cls": "s25g",
+      "width": 1.6,
+      "title": "host0:eth0 <-> sw0:Ethernet1 (25G)",
+      "off": false
+     }
+    ],
+    "rings": []
+   }
+  ],
+  "marks": [
+   {
+    "id": "server0",
+    "state": "FAILED",
+    "title": "host0: Agent FAILED - unit test failure",
+    "x": 190,
+    "y": 320
+   },
+   {
+    "id": "switch0",
+    "state": "FAILED",
+    "title": "sw0: last switch fetch failed (2 errors)",
+    "x": 190,
+    "y": 110
+   }
+  ],
+  "cards": [
+   {
+    "dot": "slate",
+    "title": "Link speed",
+    "items": [
+     "<=10G",
+     "25G",
+     "40-50G",
+     "100G",
+     "200G",
+     "400G",
+     "800G+",
+     "unknown",
+     "down",
+     "port-channel (ring)"
+    ]
+   },
+   {
+    "dot": "slate",
+    "title": "Node health",
+    "items": [
+     "OK",
+     "UNKNOWN (no recent report)",
+     "WARNING",
+     "FAILED"
+    ]
+   },
+   {
+    "dot": "amber",
+    "title": "Frontend services",
+    "items": [
+     "SiteRM-FE: OK",
+     "SNMPMonitor: WARNING - slow"
+    ]
+   },
+   {
+    "dot": "rose",
+    "title": "Device issues",
+    "items": [
+     "host0: Agent FAILED - unit test failure",
+     "sw0: last switch fetch failed (2 errors)"
+    ]
+   },
+   {
+    "dot": "slate",
+    "title": "Links",
+    "items": [
+     "host0:eth0 <-> sw0:Ethernet1 (25G)"
+    ]
+   }
+  ]
+ }
+}

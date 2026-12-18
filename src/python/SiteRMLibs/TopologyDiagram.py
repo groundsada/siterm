@@ -59,9 +59,10 @@ STATE_COLOURS = {"OK": "#0ca30c", "UNKNOWN": "#898781", "WARNING": "#fab219", "F
 STATE_LEGEND = {"OK": "OK", "UNKNOWN": "UNKNOWN (no recent report)", "WARNING": "WARNING", "FAILED": "FAILED"}
 FRONTEND_HOST = "default"
 NO_EXCEPTION = "No Exception provided by service"
+DOT_COLOURS = {"OK": "#059669", "UNKNOWN": "#94a3b8", "WARNING": "#d97706", "FAILED": "#e11d48"}
 PATH_DOT = "#0891b2"
-NEUTRAL_DOT = "#64748b"
-WAN_DOT = "#f59e0b"
+NEUTRAL_DOT = "#94a3b8"
+WAN_DOT = "#d97706"
 SPEED_CARD = "Link speed"
 HEALTH_CARD = "Node health"
 
@@ -71,12 +72,12 @@ def _textUnits(text):
 
 
 def _labelWidth(labels, sublabels):
-    """Return a node width that fits every label (12px mono) and sublabel (10px mono)."""
+    """Return a node width that fits every label at 11px and every sublabel at 6px."""
     width = MIN_NODE_W
     for label in labels:
-        width = max(width, math.ceil(_textUnits(label) * 7.4) + 40)
+        width = max(width, math.ceil(_textUnits(label) * 6.6) + 40)
     for sublabel in sublabels:
-        width = max(width, math.ceil(_textUnits(sublabel) * 6.2) + 24)
+        width = max(width, math.ceil(_textUnits(sublabel) * 3.6) + 24)
     return width
 
 
@@ -495,11 +496,11 @@ def _healthCards(states, health):
     """Return the frontend services and device issues cards."""
     frontend = health["frontend"]
     items = [f"{entry['service']}: {entry['state']}" + (f" - {entry['detail']}" if entry["detail"] else "") for entry in frontend]
-    cards = [{"dot": STATE_COLOURS[_worst(entry["state"] for entry in frontend)], "title": "Frontend services", "items": items or ["no frontend service reports"]}]
+    cards = [{"dot": DOT_COLOURS[_worst(entry["state"] for entry in frontend)], "title": "Frontend services", "items": items or ["no frontend service reports"]}]
     issues = sorted(issue for _, deviceIssues in states.values() for issue in deviceIssues)
     if issues:
         worst = _worst(state for state, deviceIssues in states.values() if deviceIssues)
-        cards.append({"dot": STATE_COLOURS[worst], "title": "Device issues", "items": _capItems(issues)})
+        cards.append({"dot": DOT_COLOURS[worst], "title": "Device issues", "items": _capItems(issues)})
     return cards
 
 
@@ -516,7 +517,7 @@ def _cards(topology, tiers, pairs, extras):
     """Return legend cards, the extra (health, path) cards, then every physical link and WAN peer alias."""
     speedItems = [{"text": label, "color": linkStyle(cls)[0], "dash": linkStyle(cls)[1], "width": width} for cls, _, label, width in SPEED_CLASSES]
     speedItems += [{"text": style[1], "color": linkStyle(style[0])[0], "dash": linkStyle(style[0])[1], "width": style[2]} for style in (UNKNOWN_SPEED, DOWN_LINK)]
-    speedItems.append({"text": "port-channel members", "ring": True})
+    speedItems.append({"text": "port-channel (ring)", "ring": True})
     cards = [{"dot": NEUTRAL_DOT, "title": SPEED_CARD, "items": speedItems}]
     if extras["health"]:
         cards.append({"dot": NEUTRAL_DOT, "title": HEALTH_CARD, "items": [{"text": STATE_LEGEND[state], "color": STATE_COLOURS[state], "dot": True} for state in STATES]})
