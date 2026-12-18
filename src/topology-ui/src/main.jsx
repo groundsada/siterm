@@ -1,13 +1,28 @@
-import { Handle, Panel, Position, ReactFlow, useReactFlow, ViewportPortal } from "@xyflow/react";
+import {
+  Handle,
+  Panel,
+  Position,
+  ReactFlow,
+  useReactFlow,
+  ViewportPortal,
+} from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { downloadDrawio } from "./drawio.js";
 import "./topology.css";
 
-const KIND_LABELS = { cloud: "WAN peer", site: "Site", switch: "Switch", server: "Server", lan: "LAN" };
+const KIND_LABELS = {
+  cloud: "WAN peer",
+  site: "Site",
+  switch: "Switch",
+  server: "Server",
+  lan: "LAN",
+};
 const SIGILS = {
-  cloud: <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z" />,
+  cloud: (
+    <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z" />
+  ),
   switch: (
     <>
       <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
@@ -53,27 +68,68 @@ function DeviceNode({ data }) {
         }
       }}
     >
-      <Handle type="target" position={Position.Top} isConnectable={false} className="siterm-handle" />
+      <Handle
+        type="target"
+        position={Position.Top}
+        isConnectable={false}
+        className="siterm-handle"
+      />
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         <rect width={w} height={h} rx="8" className="c-mask" />
         <rect width={w} height={h} rx="8" className={`c-kind c-${data.type}`} />
-        {data.mark && <rect width={w} height={h} rx="8" className="c-health" style={{ stroke: data.mark.color }} />}
-        <g aria-hidden="true" className={`semantic-sigil s-${data.type}`} transform="translate(6 6) scale(0.6875)">
+        {data.mark && (
+          <rect
+            width={w}
+            height={h}
+            rx="8"
+            className="c-health"
+            style={{ stroke: data.mark.color }}
+          />
+        )}
+        <g
+          aria-hidden="true"
+          className={`semantic-sigil s-${data.type}`}
+          transform="translate(6 6) scale(0.6875)"
+        >
           {SIGILS[data.type]}
         </g>
-        <text x={w / 2} y="28" className="t-primary" fontSize="11" fontWeight="600" textAnchor="middle">
+        <text
+          x={w / 2}
+          y="28"
+          className="t-primary"
+          fontSize="11"
+          fontWeight="600"
+          textAnchor="middle"
+        >
           {data.label}
         </text>
-        <text x={w / 2} y="44" className="t-muted" fontSize="9" textAnchor="middle">
+        <text
+          x={w / 2}
+          y="44"
+          className="t-muted"
+          fontSize="9"
+          textAnchor="middle"
+        >
           {data.sublabel}
         </text>
         {data.mark && (
-          <circle className="st-dot" cx={w - 10} cy="10" r="4" fill={data.mark.color}>
+          <circle
+            className="st-dot"
+            cx={w - 10}
+            cy="10"
+            r="4"
+            fill={data.mark.color}
+          >
             <title>{data.mark.title}</title>
           </circle>
         )}
       </svg>
-      <Handle type="source" position={Position.Bottom} isConnectable={false} className="siterm-handle" />
+      <Handle
+        type="source"
+        position={Position.Bottom}
+        isConnectable={false}
+        className="siterm-handle"
+      />
     </div>
   );
 }
@@ -82,29 +138,45 @@ function DeviceNode({ data }) {
 function EdgePlane({ edges, size, opacityFor }) {
   return (
     <ViewportPortal>
-    <svg className="edge-plane" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`}>
-      {edges.map((edge) => (
-        <g key={edge.id} data-edge={edge.id} style={{ opacity: opacityFor(edge) }}>
-          {edge.lines.map((line, i) => (
-            <path
-              key={i}
-              className={`st-link${line.off ? " st-off" : ""}`}
-              d={line.d}
-              stroke={line.color}
-              strokeWidth={line.width}
-              strokeDasharray={line.dash || undefined}
-            >
-              <title>{line.title}</title>
-            </path>
-          ))}
-          {edge.rings.map((ring, i) => (
-            <ellipse key={i} className="st-lag" cx={ring.cx} cy={ring.cy} rx={ring.rx} ry={ring.ry}>
-              <title>{ring.title}</title>
-            </ellipse>
-          ))}
-        </g>
-      ))}
-    </svg>
+      <svg
+        className="edge-plane"
+        width={size.width}
+        height={size.height}
+        viewBox={`0 0 ${size.width} ${size.height}`}
+      >
+        {edges.map((edge) => (
+          <g
+            key={edge.id}
+            data-edge={edge.id}
+            style={{ opacity: opacityFor(edge) }}
+          >
+            {edge.lines.map((line, i) => (
+              <path
+                key={i}
+                className={`st-link${line.off ? " st-off" : ""}`}
+                d={line.d}
+                stroke={line.color}
+                strokeWidth={line.width}
+                strokeDasharray={line.dash || undefined}
+              >
+                <title>{line.title}</title>
+              </path>
+            ))}
+            {edge.rings.map((ring, i) => (
+              <ellipse
+                key={i}
+                className="st-lag"
+                cx={ring.cx}
+                cy={ring.cy}
+                rx={ring.rx}
+                ry={ring.ry}
+              >
+                <title>{ring.title}</title>
+              </ellipse>
+            ))}
+          </g>
+        ))}
+      </svg>
     </ViewportPortal>
   );
 }
@@ -125,7 +197,12 @@ function LegendNode({ data }) {
             aria-pressed={data.selected === kind.type}
           >
             <svg width="16" height="10">
-              <rect width="16" height="10" rx="2.5" className={`c-kind c-${kind.type}`} />
+              <rect
+                width="16"
+                height="10"
+                rx="2.5"
+                className={`c-kind c-${kind.type}`}
+              />
             </svg>
             <span>{kind.label}</span>
             <span className="legend-count">{kind.count}</span>
@@ -140,13 +217,32 @@ const nodeTypes = { device: DeviceNode, legend: LegendNode };
 
 const SearchIcon = () => (
   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-    <path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    <circle
+      cx="7"
+      cy="7"
+      r="4.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+    />
+    <path
+      d="M10.5 10.5 14 14"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
   </svg>
 );
 const PresentIcon = () => (
   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 const matches = (node, text, useRegex) => {
@@ -161,7 +257,10 @@ const matches = (node, text, useRegex) => {
     }
   }
   const lower = q.toLowerCase();
-  return node.label.toLowerCase().includes(lower) || node.sublabel.toLowerCase().includes(lower);
+  return (
+    node.label.toLowerCase().includes(lower) ||
+    node.sublabel.toLowerCase().includes(lower)
+  );
 };
 
 function bfsRoute(picks, neighbours) {
@@ -202,7 +301,6 @@ function Root({ diagram }) {
   const [query, setQuery] = useState("");
   const [useRegex, setUseRegex] = useState(false);
 
-
   const { neighbours, size, marks, byId, edgeEnds } = useMemo(() => {
     const neighbours = {};
     const edgeEnds = {};
@@ -211,14 +309,23 @@ function Root({ diagram }) {
       (neighbours[e.target] ||= new Set()).add(e.source);
       edgeEnds[e.id] = [e.source, e.target];
     }
-    const right = Math.max(0, ...diagram.nodes.map((n) => n.pos[0] + n.size[0]));
-    const bottom = Math.max(0, ...diagram.nodes.map((n) => n.pos[1] + n.size[1]));
+    const right = Math.max(
+      0,
+      ...diagram.nodes.map((n) => n.pos[0] + n.size[0]),
+    );
+    const bottom = Math.max(
+      0,
+      ...diagram.nodes.map((n) => n.pos[1] + n.size[1]),
+    );
     return {
       neighbours,
       edgeEnds,
       byId: new Map(diagram.nodes.map((n) => [n.id, n])),
       marks: Object.fromEntries(diagram.marks.map((m) => [m.id, m])),
-      size: { width: Math.ceil(right + 40), height: Math.ceil(bottom + 40 + 28 + LEGEND_H) },
+      size: {
+        width: Math.ceil(right + 40),
+        height: Math.ceil(bottom + 40 + 28 + LEGEND_H),
+      },
     };
   }, [diagram]);
 
@@ -240,7 +347,11 @@ function Root({ diagram }) {
   }, [size.width]);
 
   const routeNodes = bfsRoute(routePicks, neighbours);
-  const routeEdges = new Set(diagram.edges.filter((e) => routeNodes?.has(e.source) && routeNodes?.has(e.target)).map((e) => e.id));
+  const routeEdges = new Set(
+    diagram.edges
+      .filter((e) => routeNodes?.has(e.source) && routeNodes?.has(e.target))
+      .map((e) => e.id),
+  );
   const highlightKind = previewKind || selectedKind;
 
   function nodeOpacity(id, type) {
@@ -249,12 +360,17 @@ function Root({ diagram }) {
     if (routePicks.length) return routePicks.includes(id) ? 1 : 0.13;
     if (routeMode) return 1;
     if (query.trim()) return matches(byId.get(id), query, useRegex) ? 1 : 0.13;
-    if (focused) return id === focused ? 1 : neighbours[focused]?.has(id) ? 0.62 : 0.13;
+    if (focused)
+      return id === focused ? 1 : neighbours[focused]?.has(id) ? 0.62 : 0.13;
     return 1;
   }
   function edgeOpacity(edge) {
     const [a, b] = edgeEnds[edge.id];
-    if (highlightKind) return byId.get(a)?.type === highlightKind || byId.get(b)?.type === highlightKind ? 1 : 0.11;
+    if (highlightKind)
+      return byId.get(a)?.type === highlightKind ||
+        byId.get(b)?.type === highlightKind
+        ? 1
+        : 0.11;
     if (routeNodes) return routeEdges.has(edge.id) ? 1 : 0.13;
     if (routePicks.length) return 0.13;
     if (focused) return a === focused || b === focused ? 1 : 0.13;
@@ -263,7 +379,9 @@ function Root({ diagram }) {
 
   function clickNode(id) {
     if (routeMode) {
-      setRoutePicks((prev) => (prev.length === 1 && prev[0] !== id ? [...prev, id] : [id]));
+      setRoutePicks((prev) =>
+        prev.length === 1 && prev[0] !== id ? [...prev, id] : [id],
+      );
       return;
     }
     setFocused((prev) => (prev === id ? null : id));
@@ -284,7 +402,12 @@ function Root({ diagram }) {
       draggable: false,
       connectable: false,
       style: { opacity: nodeOpacity(node.id, node.type) },
-      data: { ...node, mark: marks[node.id], selected: focused === node.id, onFocus: clickNode },
+      data: {
+        ...node,
+        mark: marks[node.id],
+        selected: focused === node.id,
+        onFocus: clickNode,
+      },
     })),
     {
       id: "__legend",
@@ -295,7 +418,16 @@ function Root({ diagram }) {
       draggable: false,
       connectable: false,
       zIndex: 2,
-      data: { kinds: [...new Set(diagram.nodes.map((n) => n.type))].map((type) => ({ type, label: KIND_LABELS[type], count: diagram.nodes.filter((n) => n.type === type).length })), selected: selectedKind, onPreview: setPreviewKind, onSelect: (k) => setSelectedKind(selectedKind === k ? null : k) },
+      data: {
+        kinds: [...new Set(diagram.nodes.map((n) => n.type))].map((type) => ({
+          type,
+          label: KIND_LABELS[type],
+          count: diagram.nodes.filter((n) => n.type === type).length,
+        })),
+        selected: selectedKind,
+        onPreview: setPreviewKind,
+        onSelect: (k) => setSelectedKind(selectedKind === k ? null : k),
+      },
     },
   ];
   const edges = diagram.edges;
@@ -307,22 +439,55 @@ function Root({ diagram }) {
 
   return (
     <div className="siterm-view" data-theme={theme} ref={container}>
-      <div className="siterm-toolbar" role="toolbar" aria-label="Diagram actions">
-        <button type="button" className={`theme-switch ${theme}`} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} title="Toggle light/dark theme">
+      <div
+        className="siterm-toolbar"
+        role="toolbar"
+        aria-label="Diagram actions"
+      >
+        <button
+          type="button"
+          className={`theme-switch ${theme}`}
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          title="Toggle light/dark theme"
+        >
           <span className="theme-knob" />
         </button>
-        <span className="preset-pill" title="Classic style (Archify default)">Classic ▾</span>
+        <span className="preset-pill" title="Classic style (Archify default)">
+          Classic ▾
+        </span>
         <span className="motion-pill">Still</span>
-        <button type="button" className="tool-icon" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : container.current?.requestFullscreen?.())} aria-label="Present fullscreen" title="Present (fullscreen)">
+        <button
+          type="button"
+          className="tool-icon"
+          onClick={() =>
+            document.fullscreenElement
+              ? document.exitFullscreen()
+              : container.current?.requestFullscreen?.()
+          }
+          aria-label="Present fullscreen"
+          title="Present (fullscreen)"
+        >
           <PresentIcon />
         </button>
         <div className="export-wrap">
-          <button type="button" className="export-pill" onClick={() => setExportOpen(!exportOpen)} aria-expanded={exportOpen}>
+          <button
+            type="button"
+            className="export-pill"
+            onClick={() => setExportOpen(!exportOpen)}
+            aria-expanded={exportOpen}
+          >
             Export
           </button>
           {exportOpen && (
             <div className="export-menu" role="menu">
-              <button type="button" onClick={() => { setExportOpen(false); downloadDrawio(diagram); }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setExportOpen(false);
+                  downloadDrawio(diagram);
+                }}
+              >
                 Download draw.io (.drawio)
               </button>
             </div>
@@ -337,55 +502,98 @@ function Root({ diagram }) {
         <p className="siterm-subtitle">{diagram.subtitle}</p>
       </header>
       <div className="diagram-container">
-        <div className="flow-wrap" ref={flowWrap} style={{ aspectRatio: `${size.width} / ${size.height}` }}>
-        <ReactFlow
-          nodes={nodes}
-          edges={[]}
-          nodeTypes={nodeTypes}
-          nodesDraggable={false}
-          nodesConnectable={false}
-          nodesFocusable={false}
-          edgesFocusable={false}
-          elementsSelectable={false}
-          selectNodesOnDrag={false}
-          minZoom={0.05}
-          maxZoom={4}
-          defaultViewport={{ x: 0, y: 0, zoom: 1 }}
-          onNodeClick={(_, node) => node.id !== "__legend" && clickNode(node.id)}
-          onPaneClick={clearFocus}
-          onMove={(_, viewport) => setZoom(viewport.zoom)}
-          proOptions={{ hideAttribution: true }}
-          aria-label={`${diagram.title}: ${diagram.subtitle}`}
+        <div
+          className="flow-wrap"
+          ref={flowWrap}
+          style={{ aspectRatio: `${size.width} / ${size.height}` }}
         >
-          <EdgePlane edges={edges} size={size} opacityFor={edgeOpacity} />
-          <FlowChrome baseZoom={baseZoom} zoom={zoom} canvas={canvas} focusTarget={focusTarget} nodes={diagram.nodes} routeMode={routeMode} setRouteMode={setRouteMode} setRoutePicks={setRoutePicks} setFocused={setFocused} lens={lens} setLens={setLens} setDialog={setDialog} />
-          {routeMode && (
-            <Panel position="top-left">
-              <span className="siterm-hint">{routePicks.length ? "Pick an end device" : "Pick a start device"}</span>
-            </Panel>
-          )}
-        </ReactFlow>
+          <ReactFlow
+            nodes={nodes}
+            edges={[]}
+            nodeTypes={nodeTypes}
+            nodesDraggable={false}
+            nodesConnectable={false}
+            nodesFocusable={false}
+            edgesFocusable={false}
+            elementsSelectable={false}
+            selectNodesOnDrag={false}
+            minZoom={0.05}
+            maxZoom={4}
+            defaultViewport={{ x: 0, y: 0, zoom: 1 }}
+            onNodeClick={(_, node) =>
+              node.id !== "__legend" && clickNode(node.id)
+            }
+            onPaneClick={clearFocus}
+            onMove={(_, viewport) => setZoom(viewport.zoom)}
+            proOptions={{ hideAttribution: true }}
+            aria-label={`${diagram.title}: ${diagram.subtitle}`}
+          >
+            <EdgePlane edges={edges} size={size} opacityFor={edgeOpacity} />
+            <FlowChrome
+              baseZoom={baseZoom}
+              zoom={zoom}
+              canvas={canvas}
+              focusTarget={focusTarget}
+              nodes={diagram.nodes}
+              routeMode={routeMode}
+              setRouteMode={setRouteMode}
+              setRoutePicks={setRoutePicks}
+              setFocused={setFocused}
+              lens={lens}
+              setLens={setLens}
+              setDialog={setDialog}
+            />
+            {routeMode && (
+              <Panel position="top-left">
+                <span className="siterm-hint">
+                  {routePicks.length
+                    ? "Pick an end device"
+                    : "Pick a start device"}
+                </span>
+              </Panel>
+            )}
+          </ReactFlow>
         </div>
         {lens && (
           <div className="lens-panel">
             <div className="lens-head">
               <strong>Kinds</strong>
-              <button type="button" onClick={() => setLens(false)} aria-label="Close lens">
+              <button
+                type="button"
+                onClick={() => setLens(false)}
+                aria-label="Close lens"
+              >
                 ×
               </button>
             </div>
-            {nodes.find((n) => n.id === "__legend").data.kinds.map((kind) => (
-              <button type="button" key={kind.type} className={`lens-row t-${kind.type}`} onClick={() => setSelectedKind(selectedKind === kind.type ? null : kind.type)} aria-pressed={selectedKind === kind.type}>
-                <span className={`lens-swatch c-${kind.type}`} />
-                <span>{kind.label}</span>
-                <span className="lens-count">{kind.count}</span>
-              </button>
-            ))}
+            {nodes
+              .find((n) => n.id === "__legend")
+              .data.kinds.map((kind) => (
+                <button
+                  type="button"
+                  key={kind.type}
+                  className={`lens-row t-${kind.type}`}
+                  onClick={() =>
+                    setSelectedKind(
+                      selectedKind === kind.type ? null : kind.type,
+                    )
+                  }
+                  aria-pressed={selectedKind === kind.type}
+                >
+                  <span className={`lens-swatch c-${kind.type}`} />
+                  <span>{kind.label}</span>
+                  <span className="lens-count">{kind.count}</span>
+                </button>
+              ))}
           </div>
         )}
         {routeNodes && (
           <div className="route-panel">
-            <strong>{routeNodes.size ? `Route: ${routeNodes.size} devices` : "No route between these devices"}</strong>
+            <strong>
+              {routeNodes.size
+                ? `Route: ${routeNodes.size} devices`
+                : "No route between these devices"}
+            </strong>
             <button type="button" onClick={() => setRoutePicks([])}>
               Clear
             </button>
@@ -393,16 +601,30 @@ function Root({ diagram }) {
         )}
       </div>
       <Cards cards={diagram.cards} />
-      <NodeIndex diagram={diagram} focused={focused} onFocus={handleSearchSelect} />
+      <NodeIndex
+        diagram={diagram}
+        focused={focused}
+        onFocus={handleSearchSelect}
+      />
       {dialog === "search" && (
         <Dialog title="Find a node" onClose={() => setDialog(null)}>
-          <SearchList diagram={diagram} onSelect={handleSearchSelect} query={query} setQuery={setQuery} useRegex={useRegex} setUseRegex={setUseRegex} />
+          <SearchList
+            diagram={diagram}
+            onSelect={handleSearchSelect}
+            query={query}
+            setQuery={setQuery}
+            useRegex={useRegex}
+            setUseRegex={setUseRegex}
+          />
         </Dialog>
       )}
       {dialog === "help" && (
         <Dialog title="Diagram guide" onClose={() => setDialog(null)}>
           <ul className="siterm-help">
-            <li>Click a device to focus it: its links and neighbours stay clear, everything else fades.</li>
+            <li>
+              Click a device to focus it: its links and neighbours stay clear,
+              everything else fades.
+            </li>
             <li>ROUTE then click two devices to trace the shortest route.</li>
             <li>LENS or a Legend row highlights one device kind.</li>
             <li>Scroll to zoom, drag to pan. View resets the view.</li>
@@ -416,7 +638,20 @@ function Root({ diagram }) {
 }
 
 // Keeps the diagram mapped onto the canvas exactly like the old SVG viewBox, and owns the zoom controls.
-function FlowChrome({ baseZoom, zoom, canvas, focusTarget, nodes, routeMode, setRouteMode, setRoutePicks, setFocused, lens, setLens, setDialog }) {
+function FlowChrome({
+  baseZoom,
+  zoom,
+  canvas,
+  focusTarget,
+  nodes,
+  routeMode,
+  setRouteMode,
+  setRoutePicks,
+  setFocused,
+  lens,
+  setLens,
+  setDialog,
+}) {
   const { setViewport, zoomIn, zoomOut } = useReactFlow();
 
   useEffect(() => {
@@ -439,26 +674,69 @@ function FlowChrome({ baseZoom, zoom, canvas, focusTarget, nodes, routeMode, set
   return (
     <>
       <Panel position="bottom-right" className="diagram-nav">
-        <button type="button" className={`nav-text${routeMode ? " active-route" : ""}`} onClick={() => { setRouteMode(!routeMode); setRoutePicks([]); setFocused(null); }} aria-pressed={routeMode} title="Trace a route: click two devices (R)">
+        <button
+          type="button"
+          className={`nav-text${routeMode ? " active-route" : ""}`}
+          onClick={() => {
+            setRouteMode(!routeMode);
+            setRoutePicks([]);
+            setFocused(null);
+          }}
+          aria-pressed={routeMode}
+          title="Trace a route: click two devices (R)"
+        >
           ROUTE
         </button>
-        <button type="button" className={`nav-text${lens ? " active-lens" : ""}`} onClick={() => setLens(!lens)} aria-pressed={lens} title="Compare device kinds (L)">
+        <button
+          type="button"
+          className={`nav-text${lens ? " active-lens" : ""}`}
+          onClick={() => setLens(!lens)}
+          aria-pressed={lens}
+          title="Compare device kinds (L)"
+        >
           LENS
         </button>
-        <button type="button" className="nav-icon" onClick={() => setDialog("search")} aria-label="Find a node" title="Find a node (/)">
+        <button
+          type="button"
+          className="nav-icon"
+          onClick={() => setDialog("search")}
+          aria-label="Find a node"
+          title="Find a node (/)"
+        >
           <SearchIcon />
         </button>
-        <button type="button" className="nav-icon" onClick={() => setDialog("help")} aria-label="Diagram guide" title="Diagram guide (?)">
+        <button
+          type="button"
+          className="nav-icon"
+          onClick={() => setDialog("help")}
+          aria-label="Diagram guide"
+          title="Diagram guide (?)"
+        >
           ?
         </button>
         <span className="nav-divider" />
-        <button type="button" className="nav-icon" onClick={() => zoomOut()} aria-label="Zoom out">
+        <button
+          type="button"
+          className="nav-icon"
+          onClick={() => zoomOut()}
+          aria-label="Zoom out"
+        >
           −
         </button>
-        <button type="button" className="zoom-reset" onClick={() => setViewport({ x: 0, y: 0, zoom: baseZoom })} title="Fit the whole diagram">
+        <button
+          type="button"
+          className="zoom-reset"
+          onClick={() => setViewport({ x: 0, y: 0, zoom: baseZoom })}
+          title="Fit the whole diagram"
+        >
           {Math.round((zoom / (baseZoom || 1)) * 100)}%
         </button>
-        <button type="button" className="nav-icon" onClick={() => zoomIn()} aria-label="Zoom in">
+        <button
+          type="button"
+          className="nav-icon"
+          onClick={() => zoomIn()}
+          aria-label="Zoom in"
+        >
           +
         </button>
       </Panel>
@@ -469,7 +747,12 @@ function FlowChrome({ baseZoom, zoom, canvas, focusTarget, nodes, routeMode, set
 function Dialog({ title, onClose, children }) {
   return (
     <div className="siterm-dialog-back" onClick={onClose}>
-      <div className="siterm-dialog" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div
+        className="siterm-dialog"
+        role="dialog"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="siterm-dialog-head">
           <strong>{title}</strong>
           <button type="button" onClick={onClose} aria-label="Close dialog">
@@ -482,24 +765,44 @@ function Dialog({ title, onClose, children }) {
   );
 }
 
-function SearchList({ diagram, onSelect, query, setQuery, useRegex, setUseRegex }) {
+function SearchList({
+  diagram,
+  onSelect,
+  query,
+  setQuery,
+  useRegex,
+  setUseRegex,
+}) {
   return (
     <>
-      <input autoFocus className="siterm-search" placeholder={useRegex ? "Regular expression…" : "Search devices…"} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input
+        autoFocus
+        className="siterm-search"
+        placeholder={useRegex ? "Regular expression…" : "Search devices…"}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
       <label className="siterm-regex">
-        <input type="checkbox" checked={useRegex} onChange={(e) => setUseRegex(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={useRegex}
+          onChange={(e) => setUseRegex(e.target.checked)}
+        />
         Regular expression
       </label>
       <ul className="siterm-results">
-        {diagram.nodes.filter((n) => matches(n, query, useRegex)).slice(0, 14).map((n) => (
-          <li key={n.id}>
-            <button type="button" onClick={() => onSelect(n.id)}>
-              <span className={`node-outline-dot c-${n.type}`} />
-              <strong>{n.label}</strong>
-              <small>{n.sublabel}</small>
-            </button>
-          </li>
-        ))}
+        {diagram.nodes
+          .filter((n) => matches(n, query, useRegex))
+          .slice(0, 14)
+          .map((n) => (
+            <li key={n.id}>
+              <button type="button" onClick={() => onSelect(n.id)}>
+                <span className={`node-outline-dot c-${n.type}`} />
+                <strong>{n.label}</strong>
+                <small>{n.sublabel}</small>
+              </button>
+            </li>
+          ))}
       </ul>
     </>
   );
@@ -510,7 +813,11 @@ function Cards({ cards }) {
   return (
     <div className="siterm-cards">
       {cards.map((card) => (
-        <div className="card" key={card.title} style={{ "--card-tone": card.dot }}>
+        <div
+          className="card"
+          key={card.title}
+          style={{ "--card-tone": card.dot }}
+        >
           <div className="card-header">
             <div className="card-dot" style={{ background: card.dot }} />
             <h3>{card.title}</h3>
@@ -522,11 +829,29 @@ function Cards({ cards }) {
               ) : (
                 <li key={i} className="st-legend">
                   {item.ring && <span className="st-ring" />}
-                  {item.dot && <span className="st-state" style={{ background: item.color }} />}
-                  {item.width != null && <span className="st-swatch" style={{ borderTopColor: item.color, borderTopWidth: item.width, borderTopStyle: item.dash ? (item.dash === "1 5" ? "dotted" : "dashed") : "solid" }} />}
+                  {item.dot && (
+                    <span
+                      className="st-state"
+                      style={{ background: item.color }}
+                    />
+                  )}
+                  {item.width != null && (
+                    <span
+                      className="st-swatch"
+                      style={{
+                        borderTopColor: item.color,
+                        borderTopWidth: item.width,
+                        borderTopStyle: item.dash
+                          ? item.dash === "1 5"
+                            ? "dotted"
+                            : "dashed"
+                          : "solid",
+                      }}
+                    />
+                  )}
                   {item.text}
                 </li>
-              )
+              ),
             )}
           </ul>
         </div>
@@ -546,7 +871,11 @@ function NodeIndex({ diagram, focused, onFocus }) {
       <ol className="node-outline-list">
         {diagram.nodes.map((node) => (
           <li key={node.id}>
-            <button type="button" className={`node-outline-item t-${node.type}${focused === node.id ? " current" : ""}`} onClick={() => onFocus(node.id)}>
+            <button
+              type="button"
+              className={`node-outline-item t-${node.type}${focused === node.id ? " current" : ""}`}
+              onClick={() => onFocus(node.id)}
+            >
               <span className={`node-outline-dot c-${node.type}`} />
               <strong>{node.label}</strong>
               <small>{node.sublabel}</small>
@@ -563,7 +892,14 @@ let lastReceived = null;
 let lastTarget = null;
 const render = (el, diagram) => {
   if (!roots.has(el)) roots.set(el, createRoot(el));
-  roots.get(el).render(<Root key={`${diagram.title}-${diagram.nodes.length}-${diagram.edges.length}`} diagram={diagram} />);
+  roots
+    .get(el)
+    .render(
+      <Root
+        key={`${diagram.title}-${diagram.nodes.length}-${diagram.edges.length}`}
+        diagram={diagram}
+      />,
+    );
 };
 
 window.SiteRMTopology = {
@@ -575,7 +911,8 @@ window.SiteRMTopology = {
   // A Grafana panel posts the diagram it fetched from the datasource proxy into this frame.
   // The panel keeps posting until the frame answers, so the same diagram may arrive twice.
   receive(data, el) {
-    if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) return false;
+    if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges))
+      return false;
     const target = el || document.getElementById("topo");
     if (lastReceived === data && lastTarget === target) return true;
     lastReceived = data;
