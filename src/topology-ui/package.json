@@ -4,7 +4,7 @@
   "type": "module",
   "description": "React Flow topology viewer; npm run build writes ../html/assets/js/topology.bundle.{js,css}",
   "scripts": {
-    "build": "esbuild src/main.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../html/assets/js/topology.bundle.js",
+    "build": "esbuild src/main.jsx --bundle --minify --format=iife --jsx=automatic --external:/assets/fonts/* --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../html/assets/js/topology.bundle.js",
     "test": "node --test"
   },
   "dependencies": {
