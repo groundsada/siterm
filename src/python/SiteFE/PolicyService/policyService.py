@@ -13,6 +13,7 @@ import argparse
 import copy
 import os
 import pprint
+import re
 import sys
 import tempfile
 import traceback
@@ -36,6 +37,7 @@ from SiteRMLibs.CustomExceptions import (
 from SiteRMLibs.DefaultParams import DELTA_COMMIT_TIMEOUT
 from SiteRMLibs.GitConfig import getGitConfig
 from SiteRMLibs.MainUtilities import (
+    HOSTQOS_MIN_PREFIXLEN,
     contentDB,
     createDirs,
     decodebase64,
@@ -48,6 +50,7 @@ from SiteRMLibs.MainUtilities import (
     getFileContentAsJson,
     getLoggingObject,
     getSiteNameFromConfig,
+    getStrictNetwork,
     getUTCnow,
     getVal,
     normalizePipeStrings,
@@ -55,6 +58,9 @@ from SiteRMLibs.MainUtilities import (
     writeActiveDeltas,
 )
 from SiteRMLibs.timing import Timing
+
+HOSTQOS_CLASS = re.compile(r":class\+([A-Za-z0-9_-]{1,32})\Z")
+HOSTQOS_TAG = re.compile(r"^local\+[A-Za-z0-9_-]{1,64}$")
 
 
 def getError(ex):
@@ -249,7 +255,7 @@ class PolicyService(RDFHelper, Timing, BWService):
 
     def _addDefaultTimeBWWrap(self, out):
         """Add default time and bw to all output"""
-        for key in ["vsw", "singleport", "kube", "rst"]:
+        for key in ["vsw", "singleport", "kube", "rst", "hostqos"]:
             out = self._addDefaultTimeBW(out, key)
         return out
 
@@ -396,6 +402,67 @@ class PolicyService(RDFHelper, Timing, BWService):
         self.singleport = False
         return out
 
+    def _hostQoSEntry(self, gIn, nicPort, classPort, name):
+        """Parse and validate one host QoS class. Returns (hostname, nic, entry); raises ValueError if malformed."""
+        nml, mrs = self.prefixes["nml"], self.prefixes["mrs"]
+        parts = [item for item in str(nicPort)[len(self.prefixes["site"]) :].split(":") if item]
+        if not str(nicPort).startswith(f"{self.prefixes['site']}:") or len(parts) != 2:
+            raise ValueError("parent is not a host port")
+        hostname, nic = parts
+        tags = [str(tag) for tag in self.queryGraph(gIn, classPort, search=URIRef(f"{mrs}tag"))]
+        if len(tags) != 1 or not HOSTQOS_TAG.match(tags[0]) or str(classPort) != f"{nicPort}:conn+{tags[0]}:class+{name}":
+            raise ValueError("tag does not match the class URI")
+        entry = {"uri": str(classPort), "_params": {"tag": tags[0]}}
+        self.getTimeScheduling(gIn, classPort, entry)
+        services = self.queryGraph(gIn, classPort, search=URIRef(f"{nml}hasService"))
+        if len(services) != 1:
+            raise ValueError("exactly one bandwidth service is required")
+        svc, vals = services[0], {}
+        for key in ["type", "unit", "reservableCapacity", "maximumCapacity", "availableCapacity"]:
+            found = self.queryGraph(gIn, svc, search=URIRef(f"{mrs}{key}"))
+            vals[key] = str(found[0]) if len(found) == 1 else None
+        if vals["type"] != "guaranteedCapped" or vals["unit"] != "mbps":
+            raise ValueError("service must be guaranteedCapped in mbps")
+        commit, maxbw = int(vals["reservableCapacity"]), int(vals["maximumCapacity"])
+        if commit <= 0 or maxbw < commit:
+            raise ValueError("capacities must satisfy 0 < commit <= max")
+        entry["hasService"] = {
+            "uri": str(svc),
+            "type": "guaranteedCapped",
+            "unit": "mbps",
+            "priority": "0",
+            "granularity": "100",
+            "reservableCapacity": commit,
+            "maximumCapacity": maxbw,
+            "availableCapacity": int(vals["availableCapacity"] or commit),
+        }
+        addrs = self.queryGraph(gIn, classPort, search=URIRef(f"{mrs}hasNetworkAddress"))
+        types = self.queryGraph(gIn, addrs[0], search=URIRef(f"{mrs}type")) if len(addrs) == 1 else []
+        values = self.queryGraph(gIn, addrs[0], search=URIRef(f"{mrs}value")) if len(addrs) == 1 else []
+        if len(types) != 1 or len(values) != 1 or str(types[0]) not in ["ipv4-prefix-list", "ipv6-prefix-list"]:
+            raise ValueError("exactly one ipv4-prefix-list or ipv6-prefix-list is required")
+        net = getStrictNetwork(str(values[0]), HOSTQOS_MIN_PREFIXLEN)
+        if net is None or f"ipv{net.version}-prefix-list" != str(types[0]):
+            raise ValueError("prefix is not an exact network of a sensible length or does not match its type")
+        entry["hasNetworkAddress"] = {str(types[0]): {"uri": str(addrs[0]), "type": str(types[0]), "value": str(net)}}
+        return hostname, nic, entry
+
+    def _parseHostQoS(self, gIn, out):
+        """Parse host QoS classes: child ports <host NIC>:conn+<tag>:class+<name>. Malformed classes are dropped."""
+        for nicPort, classPort in list(gIn.subject_objects(URIRef(f"{self.prefixes['nml']}hasBidirectionalPort"))):
+            found = HOSTQOS_CLASS.search(str(classPort))
+            if not found:
+                continue
+            try:
+                hostname, nic, entry = self._hostQoSEntry(gIn, nicPort, classPort, found.group(1))
+            except (ValueError, TypeError, ArithmeticError) as ex:
+                self.logger.warning(f"Ignoring malformed host QoS class {classPort}: {ex}")
+                self.scannedPorts[str(classPort)] = ["hasBidirectionalPort"]
+                continue
+            out.setdefault("hostqos", {}).setdefault(str(classPort), {}).setdefault(hostname, {})[nic] = entry
+            self.scannedPorts[str(classPort)] = ["hasBidirectionalPort"]
+        return out
+
     def parseModel(self, gIn):
         """Parse delta request and generateout"""
         self.__clean()
@@ -412,6 +479,8 @@ class PolicyService(RDFHelper, Timing, BWService):
                 elif key == "rst":
                     self.logger.info("Parsing L3 information from model")
                     self.parsel3Request(gIn, out, switchName)
+        # Parse host QoS classes first, so Kube/SinglePort scans do not take them as ports
+        out = self._parseHostQoS(gIn, out)
         # Parse HostInfo, if isAlias defined as Kubernetes labels
         out = self._parseHostInfo(gIn, out)
         # Parse single ports which are not connected to any service
@@ -918,7 +987,7 @@ class PolicyService(RDFHelper, Timing, BWService):
                 int(override["endtimestamp"]),
             )
             args = ()
-            for key in ["singleport", "kube", "rst", "vsw"]:
+            for key in ["singleport", "kube", "rst", "vsw", "hostqos"]:
                 if instanceid in newconf.get(key, {}):
                     args = (key, instanceid)
                     break

@@ -13,7 +13,7 @@ from SiteRMLibs.ipaddr import replaceSpecialSymbols
 
 NO_END = 2147483647
 BW_CLASSES = ("guaranteedCapped", "softCapped", "bestEffort")
-CONN_KEYS = ("vsw", "singleport", "kube")
+CONN_KEYS = ("vsw", "singleport", "kube", "hostqos")
 DEFAULT_MAX_POLICY_RATE = 268000
 SWITCH_GRANULARITY = 100
 MAX_VLAN = 4094
@@ -283,7 +283,7 @@ def defaultCapacity(state: SiteState) -> int:
 
 
 def connections(state: SiteState) -> Iterator[tuple[str, dict]]:
-    """Yield (connection id, entry) over vsw, singleport and kube."""
+    """Yield (connection id, entry) over vsw, singleport, kube and hostqos."""
     for key in CONN_KEYS:
         for connid, entry in _dict(state.active.get(key)).items():
             if isinstance(entry, dict):
@@ -292,7 +292,11 @@ def connections(state: SiteState) -> Iterator[tuple[str, dict]]:
 
 def connWindow(entry: dict) -> tuple[int, int]:
     """Return (start, end) epoch seconds of a connection; missing start is 0 and missing end is 2147483647."""
-    exists = _dict(_dict(entry.get("_params")).get("existsDuring"))
+    params = entry.get("_params")
+    if params is None:
+        # hostqos keeps its lifetime on host/nic, not on the entry
+        params = next((_dict(data).get("_params") for host in entry.values() if isinstance(host, dict) for data in host.values() if isinstance(data, dict) and "_params" in data), None)
+    exists = _dict(_dict(params).get("existsDuring"))
     return _toInt(exists.get("start"), 0), _toInt(exists.get("end"), NO_END)
 
 

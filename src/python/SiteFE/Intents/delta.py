@@ -105,3 +105,39 @@ def buildDelta(state: SiteState, resolved: dict, connuuid: str) -> tuple[str, li
         return graph.serialize(format="ntriples"), subnets
     except Exception as ex:
         raise IntentError(500, "delta-build-failed", "Delta build failed", "The delta could not be serialized.") from ex
+
+
+def buildHostQoSDelta(resolved: dict, uid: str) -> tuple[str, list[str]]:
+    """Return (N-Triples, class URIs) of the delta for a resolved hostqos intent: one child BidirectionalPort of the NIC per class."""
+    internal = resolved["_internal"]
+    nic, tag = URIRef(internal["uri"]), f"local+{uid}"
+    graph = Graph()
+    graph.bind("mrs", MRS)
+    graph.bind("nml", NML)
+    classUris = []
+    for item in resolved["classes"]:
+        cls = URIRef(f"{nic}:conn+{tag}:class+{item['name']}")
+        classUris.append(str(cls))
+        graph.add((nic, NML.hasBidirectionalPort, cls))
+        graph.add((cls, RDF.type, NML.BidirectionalPort))
+        graph.add((cls, MRS.tag, Literal(tag)))
+        _lifetime(graph, cls, internal["start"], internal["end"])
+        svc = URIRef(f"{cls}:service+bw")
+        graph.add((cls, NML.hasService, svc))
+        graph.add((svc, RDF.type, MRS.BandwidthService))
+        graph.add((svc, MRS.type, Literal("guaranteedCapped")))
+        graph.add((svc, MRS.unit, Literal("mbps")))
+        graph.add((svc, MRS.priority, Literal("0")))
+        graph.add((svc, MRS.granularity, Literal("100")))
+        for key, val in (("reservableCapacity", item["commit"]), ("maximumCapacity", item["max"]), ("availableCapacity", item["commit"])):
+            graph.add((svc, MRS[key], Literal(int(val), datatype=XSD.long)))
+        kind = f"ipv{ipVersion(item['prefix'])}-prefix-list"
+        addr = URIRef(f"{cls}:{kind}+{validMRMLName(item['prefix'])}")
+        graph.add((cls, MRS.hasNetworkAddress, addr))
+        graph.add((addr, RDF.type, MRS.NetworkAddress))
+        graph.add((addr, MRS.type, Literal(kind)))
+        graph.add((addr, MRS.value, Literal(item["prefix"])))
+    try:
+        return graph.serialize(format="ntriples"), classUris
+    except Exception as ex:
+        raise IntentError(500, "delta-build-failed", "Delta build failed", "The delta could not be serialized.") from ex

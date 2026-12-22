@@ -20,8 +20,9 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
-from SiteFE.Intents.delta import buildDelta
-from SiteFE.Intents.models import NAME_RE, PORT_RE, IntentError, intentSchema, validationProblem
+from SiteFE.Intents.delta import buildDelta, buildHostQoSDelta
+from SiteFE.Intents.hostqos import pinnedHostQoS, resolveHostQoS
+from SiteFE.Intents.models import NAME_RE, PORT_RE, HostQoSIntent, IntentError, intentSchema, parseIntent, validationProblem
 from SiteFE.Intents.models import Intent as IntentRequest
 from SiteFE.Intents.network import MAX_VLAN, NO_END, SiteState, networkExport, withoutConnection
 from SiteFE.Intents.resolver import _rfc3339, pinnedIntent, resolveIntent
@@ -185,6 +186,21 @@ def _record(row: dict, sitename: str) -> dict:
     }
 
 
+def _internal(resolved: dict) -> dict:
+    """Return the _internal block of a resolved document (hostqos has it at the top, a path under its connection)."""
+    return resolved["_internal"] if resolved.get("kind") == "hostqos" else resolved["connections"][0]["_internal"]
+
+
+def _resolve(state: SiteState, intent: IntentRequest | HostQoSIntent) -> dict:
+    """Resolve a validated intent of any kind."""
+    return (resolveHostQoS if intent.kind == "hostqos" else resolveIntent)(state, intent.toResolverDict(state.now))
+
+
+def _build(state: SiteState, resolved: dict, uid: str) -> tuple[str, list[str]]:
+    """Return (N-Triples, connection ids) of the delta of a resolved document of any kind."""
+    return buildHostQoSDelta(resolved, uid) if resolved.get("kind") == "hostqos" else buildDelta(state, resolved, uid)
+
+
 def _persist(dbI, uid: str, **fields) -> None:
     """Update an intent row by uid."""
     dbI.update("intents", [{"uid": uid, "updatedate": getUTCnow(), **fields}])
@@ -235,7 +251,8 @@ def deriveState(dbI, row: dict, now: int, active: dict | None = None) -> dict:
     if state in LIVE_STATES and row["endtime"] <= now:
         state = "expired"
     # Not stored: an activeDeltas row that is missing or being rewritten must not fail an intent for good.
-    if state == "activated" and active and "vsw" in active and not any(connid in active["vsw"] for connid in json.loads(row["connids"])):
+    key = "hostqos" if json.loads(row["body"]).get("kind") == "hostqos" else "vsw"
+    if state == "activated" and active and key in active and not any(connid in active[key] for connid in json.loads(row["connids"])):
         state, error = "failed", "connection is not in the active configuration"
     return {**row, "state": state, "error": error}
 
@@ -364,17 +381,17 @@ async def getIntentSchema(
 # =========================================================
 # /api/{sitename}/intents (POST, GET)
 # =========================================================
-async def _resolveAndSubmit(request: Request, deps, sitename: str, intent: IntentRequest, uid: str) -> tuple[dict, str, list[str], str]:
+async def _resolveAndSubmit(request: Request, deps, sitename: str, intent: IntentRequest | HostQoSIntent, uid: str) -> tuple[dict, str, list[str], str]:
     """Resolve the intent, submit and commit its addition delta; return (resolved, delta id, connection ids, ...)."""
     state = loadSiteState(deps, sitename)
-    resolved = await asyncio.to_thread(resolveIntent, state, intent.toResolverDict(state.now))
-    ntriples, connids = buildDelta(state, resolved, uid)
+    resolved = await asyncio.to_thread(_resolve, state, intent)
+    ntriples, connids = _build(state, resolved, uid)
     deltaId = str(uuid.uuid4())
     await _sendDelta(request, deps, sitename, deltaId, "addition", ntriples)
     return resolved, deltaId, connids, ""
 
 
-async def _submitIntent(request: Request, deps, sitename: str, intent: IntentRequest, obj: dict, idemKey: str | None) -> Response:
+async def _submitIntent(request: Request, deps, sitename: str, intent: IntentRequest | HostQoSIntent, obj: dict, idemKey: str | None) -> Response:
     """Run the submit steps 2 to 7 for a validated intent."""
     dbI, author = deps["dbI"], deps["user"]["user_info"]["sub"]
     fingerprint = hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
@@ -429,7 +446,7 @@ async def _submitIntent(request: Request, deps, sitename: str, intent: IntentReq
         err = IntentError(500, "internal-error", "Internal error", "The intent could not be processed. See the server log.")
         _persist(dbI, uid, state="failed", error=err.detail, respstatus=500, response=json.dumps(err.problem()))
         return _problem(err)
-    internal = resolved["connections"][0]["_internal"]
+    internal = _internal(resolved)
     _persist(dbI, uid, state="committed", resolved=json.dumps(resolved), deltaid=deltaId, connids=json.dumps(connids), starttime=internal["start"], endtime=internal["end"])
     final = _getRow(dbI, sitename, uid)
     body = _record(final, sitename)
@@ -473,7 +490,7 @@ async def submitIntent(
         checkPermissions(deps["user"], ["write", "admin"])
     try:
         obj = await _readJson(request, "application/json")
-        intent = IntentRequest.model_validate(obj)
+        intent = parseIntent(obj)
     except IntentError as ex:
         return _problem(ex)
     except ValidationError as ex:
@@ -481,7 +498,7 @@ async def submitIntent(
     if dry_run:
         try:
             state = loadSiteState(deps, sitename)
-            resolved = await asyncio.to_thread(resolveIntent, state, intent.toResolverDict(state.now))
+            resolved = await asyncio.to_thread(_resolve, state, intent)
         except IntentError as ex:
             return _problem(ex)
         return _json(request, _stripInternal(resolved))
@@ -663,8 +680,8 @@ async def deleteIntent(
     if row["state"] != "failed":
         try:
             resolved = json.loads(row["resolved"])
-            resolved["connections"][0]["_internal"].update({"start": row["starttime"], "end": row["endtime"]})
-            ntriples, _ = buildDelta(loadSiteState(deps, sitename), resolved, row["uid"])
+            _internal(resolved).update({"start": row["starttime"], "end": row["endtime"]})
+            ntriples, _ = _build(loadSiteState(deps, sitename), resolved, row["uid"])
             reductionId = str(uuid.uuid4())
             await _sendDelta(request, deps, sitename, reductionId, "reduction", ntriples)
         except IntentError as ex:
@@ -755,13 +772,16 @@ async def patchIntent(
         if not (start >= row["starttime"] and end <= row["endtime"]):
             site = withoutConnection(loadSiteState(deps, sitename), row["uid"])
             try:
-                resolveIntent(site, pinnedIntent(resolved, start, end))
+                if resolved.get("kind") == "hostqos":
+                    resolveHostQoS(site, pinnedHostQoS(resolved, start, end))
+                else:
+                    resolveIntent(site, pinnedIntent(resolved, start, end))
             except IntentError as ex:
                 raise _repoint(ex, pointer) from ex
     except IntentError as ex:
         return _problem(ex)
     dbI.insert("instancestartend", [{"instanceid": connid, "starttimestamp": start, "endtimestamp": end, "insertdate": now} for connid in json.loads(row["connids"])])
-    resolved["connections"][0]["_internal"].update({"start": start, "end": end})
+    _internal(resolved).update({"start": start, "end": end})
     resolved["schedule"] = _schedule(start, end)
     history = json.loads(row["history"]) + [{"author": deps["user"]["user_info"]["sub"], "time": _rfc3339(now), "old": _schedule(row["starttime"], row["endtime"]), "new": _schedule(start, end)}]
     _persist(dbI, row["uid"], starttime=start, endtime=end, resolved=json.dumps(resolved), version=row["version"] + 1, history=json.dumps(history))

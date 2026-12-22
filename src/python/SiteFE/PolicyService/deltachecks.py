@@ -24,7 +24,7 @@ from SiteRMLibs.DefaultParams import SERVICE_NOACCEPT_TIMEOUT
 from SiteRMLibs.ipaddr import checkOverlap as incheckOverlap
 from SiteRMLibs.ipaddr import ipOverlap as inipOverlap
 from SiteRMLibs.ipaddr import ipVersion as inipVersion
-from SiteRMLibs.MainUtilities import getLoggingObject, getUTCnow
+from SiteRMLibs.MainUtilities import HOSTQOS_MAX_CLASSES, getLoggingObject, getUTCnow
 from SiteRMLibs.timing import Timing
 
 # Minimum IPv6 prefix length SiteRM accepts from a delta (L2, L3 or BGP).
@@ -40,6 +40,15 @@ def _normalize_ip(ip):
     if isinstance(ip, (list, tuple, set)):
         return list(ip)
     return [ip]
+
+
+def hostqosWindow(items):
+    """Lifetime of a hostqos class, which is kept on its NIC entry, as a view the Timing helpers understand."""
+    for nics in items.values():
+        for entry in nics.values() if isinstance(nics, dict) else []:
+            if isinstance(entry, dict) and entry.get("_params", {}).get("existsDuring"):
+                return {"_params": {"existsDuring": dict(entry["_params"]["existsDuring"])}}
+    return {}
 
 
 class ConflictChecker(Timing, BWService):
@@ -333,6 +342,10 @@ class ConflictChecker(Timing, BWService):
                             if "bandwidth" in item:
                                 usedBW += item["bandwidth"]
                             self.logger.debug(f"Used BW on {hostname} {portName} by {self.oldid}: {item['bandwidth']} Mbps")
+        for oldID, oldItems in oldConfig.get("hostqos", {}).items():
+            if oldID != self.newid and self._checkIfOverlap(connItems, hostqosWindow(oldItems)):
+                if "hasService" in oldItems.get(hostname, {}).get(portName, {}):
+                    usedBW += self.convertToRate(oldItems[hostname][portName]["hasService"])[0]
         self.logger.info(f"Total used BW on {hostname} {portName}: {usedBW} Mbps")
         return usedBW
 
@@ -578,6 +591,63 @@ class ConflictChecker(Timing, BWService):
                     continue
                 self._checkIfHostAlive(cls, hostname)
 
+    def _checkHostQoSOverlap(self, hostname, nic, entry, window, newConfig):
+        """Check that a hostqos class prefix does not overlap another class on the same NIC in an overlapping window"""
+        for oldID, oldItems in newConfig.get("hostqos", {}).items():
+            other = oldItems.get(hostname, {}).get(nic)
+            if oldID == self.newid or not other or not self._checkIfOverlap(window, hostqosWindow(oldItems)):
+                continue
+            for iptype in ["ipv4", "ipv6"]:
+                self.oldid = oldID
+                self._checkIfIPOverlap(
+                    entry.get("hasNetworkAddress", {}).get(f"{iptype}-prefix-list", {}).get("value", ""),
+                    other.get("hasNetworkAddress", {}).get(f"{iptype}-prefix-list", {}).get("value", ""),
+                    iptype,
+                )
+
+    def _countHostQoS(self, hostname, nic, window, newConfig):
+        """Count host QoS classes on a NIC in a window overlapping this one, this class included"""
+        return 1 + sum(
+            1 for oldID, oldItems in newConfig.get("hostqos", {}).items() if oldID != self.newid and oldItems.get(hostname, {}).get(nic) and self._checkIfOverlap(window, hostqosWindow(oldItems))
+        )
+
+    def checkhostqos(self, cls, svcitems, oldConfig, newConfig, newDelta=False):
+        """Check hostqos Service: prefixes must not overlap, committed bandwidth must fit the NIC"""
+        for connID, connItems in svcitems.items():
+            self.newid = connID
+            if oldConfig.get("hostqos", {}).get(connID) == connItems:
+                continue
+            window = hostqosWindow(connItems)
+            if newDelta:
+                self.checkEnd(window, hostqosWindow(oldConfig.get("hostqos", {}).get(connID, {})))
+            for hostname, hostitems in connItems.items():
+                for nic, entry in hostitems.items():
+                    self._checkHostQoSOverlap(hostname, nic, entry, window, newConfig)
+                    if not newDelta:
+                        continue
+                    if hostname not in cls.hosts:
+                        raise OverlapException(f"Host {hostname} is not known to this Frontend. Cannot add host QoS {connID}.")
+                    self._checkIfHostAlive(cls, hostname)
+                    nicinfo = cls.hosts[hostname].get("hostinfo", {}).get("NetInfo", {}).get("interfaces", {}).get(nic, {})
+                    maxHostBW = nicinfo.get("bwParams", {}).get("maximumCapacity", None)
+                    if not maxHostBW:
+                        raise OverlapException(f"Interface {nic} of {hostname} reports no bandwidth. Cannot add host QoS {connID}.")
+                    commit = self.convertToRate(entry["hasService"])[0]
+                    if int(entry["hasService"].get("maximumCapacity", commit)) > int(maxHostBW):
+                        raise OverlapException(f"Host QoS {connID} max {entry['hasService']['maximumCapacity']} Mbps is above {nic} capacity {maxHostBW} Mbps on {hostname}.")
+                    # The Agent shapes with maximumCapacity less reservedCapacity (default 1000), so commits must fit that
+                    availBW = int(maxHostBW) - int(nicinfo.get("bwParams", {}).get("reservedCapacity", 1000))
+                    usedBW = self._bwOverlapCalculation(hostname, nic, window, newConfig)
+                    if commit + usedBW > availBW:
+                        raise OverlapException(f"Insufficient bandwidth on {hostname} {nic} for host QoS {connID}. Max available: {availBW} Mbps; Used: {usedBW} Mbps; Requested: {commit} Mbps")
+                    if self._countHostQoS(hostname, nic, window, newConfig) > HOSTQOS_MAX_CLASSES:
+                        raise OverlapException(f"Host QoS {connID} exceeds {HOSTQOS_MAX_CLASSES} classes on {hostname} {nic}.")
+        if newDelta:
+            for oldID, oldItems in oldConfig.get("hostqos", {}).items():
+                if oldID not in svcitems:
+                    for hostname in oldItems:
+                        self._checkIfHostAlive(cls, hostname)
+
     def _checkRSTIPOverlap(self, nIPs, oIPs, iptype):
         """Check if routes overlap on diff requests"""
 
@@ -663,6 +733,8 @@ class ConflictChecker(Timing, BWService):
                 self.checkvsw(cls, ditems, oldConfig, newDelta)
             elif dkey == "rst":
                 self.checkrst(cls, ditems, oldConfig, newDelta)
+            elif dkey == "hostqos":
+                self.checkhostqos(cls, ditems, oldConfig, newConfig, newDelta)
         return False
 
     def checkActiveConfig(self, activeConfig):
@@ -681,6 +753,11 @@ class ConflictChecker(Timing, BWService):
                     # A leftover mapping makes LookUpService re-add the subnet and PolicyService re-create it.
                     for hostmap in newconf.get("SubnetMapping", {}).values():
                         hostmap.get("providesSubnet", {}).pop(subnet, None)
+        # Host QoS Cleanup
+        for classuri, items in activeConfig.get("hostqos", {}).items():
+            if self._ended(hostqosWindow(items)):
+                cleaned.append(classuri)
+                newconf["hostqos"].pop(classuri, None)
         # RST Cleanup
         for rkey, rval in {
             "providesRoute": "RoutingMapping",
