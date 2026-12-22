@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Host QoS intent resolver: host, NIC, QoS enforcement, window, bandwidth and prefix admission, dry-run document."""
 
 import ipaddress

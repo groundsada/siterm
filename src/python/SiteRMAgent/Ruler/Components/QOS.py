@@ -66,9 +66,6 @@ from SiteRMLibs.MainUtilities import (
     HOSTQOS_CLASS,
     HOSTQOS_MAX_CLASSES,
     HOSTQOS_MIN_PREFIXLEN,
-)
-from SiteRMLibs.MainUtilities import execute as executeCmd
-from SiteRMLibs.MainUtilities import (
     externalCommand,
     generateMD5,
     getAllFileContent,
@@ -77,6 +74,7 @@ from SiteRMLibs.MainUtilities import (
     removeFile,
     writeFileAtomic,
 )
+from SiteRMLibs.MainUtilities import execute as executeCmd
 
 COMPONENT = "QOS"
 FIREQOS_CONF = "/etc/firehol/fireqos.conf"

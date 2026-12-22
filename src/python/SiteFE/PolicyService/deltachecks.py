@@ -343,9 +343,8 @@ class ConflictChecker(Timing, BWService):
                                 usedBW += item["bandwidth"]
                             self.logger.debug(f"Used BW on {hostname} {portName} by {self.oldid}: {item['bandwidth']} Mbps")
         for oldID, oldItems in oldConfig.get("hostqos", {}).items():
-            if oldID != self.newid and self._checkIfOverlap(connItems, hostqosWindow(oldItems)):
-                if "hasService" in oldItems.get(hostname, {}).get(portName, {}):
-                    usedBW += self.convertToRate(oldItems[hostname][portName]["hasService"])[0]
+            if oldID != self.newid and self._checkIfOverlap(connItems, hostqosWindow(oldItems)) and "hasService" in oldItems.get(hostname, {}).get(portName, {}):
+                usedBW += self.convertToRate(oldItems[hostname][portName]["hasService"])[0]
         self.logger.info(f"Total used BW on {hostname} {portName}: {usedBW} Mbps")
         return usedBW
 

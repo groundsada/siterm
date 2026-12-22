@@ -114,7 +114,7 @@ class BWService:
             maxbw -= reservedRate[0]
             self.logger.debug(f"Device {device} port {port} has left {maxbw}")
         # Host QoS classes keep their commit reserved while they are running
-        for _uri, uriData in self.activeDeltas.get("output", {}).get("hostqos", {}).items():
+        for uriData in self.activeDeltas.get("output", {}).get("hostqos", {}).values():
             qos = uriData.get(device, {}).get(port, {})
             window = qos.get("_params", {}).get("existsDuring", {})
             if not qos.get("hasService") or not window.get("start", 0) <= getUTCnow() <= window.get("end", 2147483647):

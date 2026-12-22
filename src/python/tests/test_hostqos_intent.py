@@ -351,7 +351,7 @@ def rest(monkeypatch):
     """Import SiteFE.REST.Intent against fake dependency modules (the real ones need a configured host)."""
     import SiteRMLibs.MainUtilities as mu  # pylint: disable=import-outside-toplevel
 
-    monkeypatch.setattr(mu, "getstartupconfig", lambda: {})
+    monkeypatch.setattr(mu, "getstartupconfig", dict)
     sent = []
 
     async def submit(request, deps, sitename, item):

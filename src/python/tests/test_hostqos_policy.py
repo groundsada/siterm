@@ -10,7 +10,7 @@ from rdflib import Graph, URIRef
 
 try:
     import SiteRMLibs.Backends.main as _backends_main  # noqa: F401
-except Exception:  # pylint: disable=broad-except
+except Exception:  # noqa: BLE001  # pylint: disable=broad-except
     # Switch backends need ansible and a site config on disk; PolicyService only needs the name.
     for _name in [name for name in sys.modules if name.startswith("SiteRMLibs.Backends")]:
         if _name != "SiteRMLibs.Backends":
