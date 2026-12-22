@@ -8,7 +8,17 @@ from SiteFE.Intents.delta import buildDelta, buildHostQoSDelta
 from SiteFE.Intents.network import SiteState, sitePrefix
 from SiteRMLibs.CustomExceptions import OverlapException
 from test_hostqos_agent import Harness, block, patched, run
-from test_hostqos_policy import CURRENT, LATER, NOW, SITE, Dbs, checker, hostinfo, parse, policy
+from test_hostqos_policy import (
+    CURRENT,
+    LATER,
+    NOW,
+    SITE,
+    Dbs,
+    checker,
+    hostinfo,
+    parse,
+    policy,
+)
 
 UID = "u1"
 NIC_URI = f"{SITE}:h1:eth0"
@@ -65,7 +75,7 @@ def test_delta_to_fireqos_text(pol, tmp_path):
     text = run(Harness(tmp_path, out["hostqos"]))
     # intf_max 99000 - 42000 commits; block rate = 57000 + 42000 + 1000 reserve. Local prefix: dst on input, src on output.
     for qosType, side in (("input", "dst"), ("output", "src")):
-        classes = [("atlas", 32000, 100000, f"match6 {side} {ATLAS['prefix']}"), ("cms", 10000, 50000, f"match {side} {CMS['prefix']}")]
+        classes = [("atlas", 32000, 100000, f"match6 {side} {ATLAS['prefix']}"), ("cms", 10000, 50000, f"match4 {side} {CMS['prefix']}")]
         assert block(qosType, 100000, classes) in text
     assert text.count("interface46") == 2
 
@@ -113,4 +123,3 @@ def test_path_intent_delta_unchanged():
     assert subnets == [f"{sitePrefix(state)}:sw1:service+vsw:conn+local+p1:vlan+100"]
     assert len(graph) == 53
     assert not any("class+" in str(term) or "hostqos" in str(term) for triple in graph for term in triple)
-

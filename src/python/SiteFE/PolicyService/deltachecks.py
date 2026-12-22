@@ -612,7 +612,8 @@ class ConflictChecker(Timing, BWService):
         )
 
     def checkhostqos(self, cls, svcitems, oldConfig, newConfig, newDelta=False):
-        """Check hostqos Service: prefixes must not overlap, committed bandwidth must fit the NIC"""
+        """Check hostqos Service: prefixes must not overlap, committed bandwidth must fit the NIC.
+        Only added classes need a live host. A class gone from newConfig is a removal and is accepted whatever the host or its Ruler state, so a class which breaks the Agent can be removed."""
         for connID, connItems in svcitems.items():
             self.newid = connID
             if oldConfig.get("hostqos", {}).get(connID) == connItems:
@@ -625,28 +626,35 @@ class ConflictChecker(Timing, BWService):
                     self._checkHostQoSOverlap(hostname, nic, entry, window, newConfig)
                     if not newDelta:
                         continue
-                    if hostname not in cls.hosts:
-                        raise OverlapException(f"Host {hostname} is not known to this Frontend. Cannot add host QoS {connID}.")
-                    self._checkIfHostAlive(cls, hostname)
-                    nicinfo = cls.hosts[hostname].get("hostinfo", {}).get("NetInfo", {}).get("interfaces", {}).get(nic, {})
-                    maxHostBW = nicinfo.get("bwParams", {}).get("maximumCapacity", None)
-                    if not maxHostBW:
-                        raise OverlapException(f"Interface {nic} of {hostname} reports no bandwidth. Cannot add host QoS {connID}.")
-                    commit = self.convertToRate(entry["hasService"])[0]
-                    if int(entry["hasService"].get("maximumCapacity", commit)) > int(maxHostBW):
-                        raise OverlapException(f"Host QoS {connID} max {entry['hasService']['maximumCapacity']} Mbps is above {nic} capacity {maxHostBW} Mbps on {hostname}.")
-                    # The Agent shapes with maximumCapacity less reservedCapacity (default 1000), so commits must fit that
-                    availBW = int(maxHostBW) - int(nicinfo.get("bwParams", {}).get("reservedCapacity", 1000))
-                    usedBW = self._bwOverlapCalculation(hostname, nic, window, newConfig)
-                    if commit + usedBW > availBW:
-                        raise OverlapException(f"Insufficient bandwidth on {hostname} {nic} for host QoS {connID}. Max available: {availBW} Mbps; Used: {usedBW} Mbps; Requested: {commit} Mbps")
-                    if self._countHostQoS(hostname, nic, window, newConfig) > HOSTQOS_MAX_CLASSES:
-                        raise OverlapException(f"Host QoS {connID} exceeds {HOSTQOS_MAX_CLASSES} classes on {hostname} {nic}.")
-        if newDelta:
-            for oldID, oldItems in oldConfig.get("hostqos", {}).items():
-                if oldID not in svcitems:
-                    for hostname in oldItems:
-                        self._checkIfHostAlive(cls, hostname)
+                    self._checkHostQoSNic(cls, hostname, nic, entry, newConfig)
+
+    def _checkHostQoSNic(self, cls, hostname, nic, entry, newConfig):
+        """Check an added host QoS class against its live host: known, alive, capacity, bandwidth and class count"""
+        connID = self.newid
+        window = hostqosWindow({hostname: {nic: entry}})
+        if hostname not in cls.hosts:
+            raise OverlapException(f"Host {hostname} is not known to this Frontend. Cannot add host QoS {connID}.")
+        self._checkIfHostAlive(cls, hostname)
+        summary = cls.hosts[hostname].get("hostinfo", {}).get("Summary", {})
+        agentConf = summary.get("config", {}).get("agent", {})
+        if summary.get("hostqos") is not True:
+            raise OverlapException(f"Agent of {hostname} does not report host QoS support. Upgrade it first. Cannot add host QoS {connID}.")
+        if agentConf.get("noqos") or agentConf.get("norules"):
+            raise OverlapException(f"Agent of {hostname} does not apply QoS (noqos or norules). Cannot add host QoS {connID}.")
+        nicinfo = cls.hosts[hostname].get("hostinfo", {}).get("NetInfo", {}).get("interfaces", {}).get(nic, {})
+        maxHostBW = nicinfo.get("bwParams", {}).get("maximumCapacity", None)
+        if not maxHostBW:
+            raise OverlapException(f"Interface {nic} of {hostname} reports no bandwidth. Cannot add host QoS {connID}.")
+        commit = self.convertToRate(entry["hasService"])[0]
+        if int(entry["hasService"].get("maximumCapacity", commit)) > int(maxHostBW):
+            raise OverlapException(f"Host QoS {connID} max {entry['hasService']['maximumCapacity']} Mbps is above {nic} capacity {maxHostBW} Mbps on {hostname}.")
+        # maximumCapacity is already published less reservedCapacity (NetInfo), and the Agent commits up to that, as for circuits
+        availBW = int(maxHostBW)
+        usedBW = self._bwOverlapCalculation(hostname, nic, window, newConfig)
+        if commit + usedBW > availBW:
+            raise OverlapException(f"Insufficient bandwidth on {hostname} {nic} for host QoS {connID}. Max available: {availBW} Mbps; Used: {usedBW} Mbps; Requested: {commit} Mbps")
+        if self._countHostQoS(hostname, nic, window, newConfig) > HOSTQOS_MAX_CLASSES:
+            raise OverlapException(f"Host QoS {connID} exceeds {HOSTQOS_MAX_CLASSES} classes on {hostname} {nic}.")
 
     def _checkRSTIPOverlap(self, nIPs, oIPs, iptype):
         """Check if routes overlap on diff requests"""
@@ -737,6 +745,13 @@ class ConflictChecker(Timing, BWService):
                 self.checkhostqos(cls, ditems, oldConfig, newConfig, newDelta)
         return False
 
+    def _cleanHostQoS(self, activeConfig, newconf):
+        """Drop ended host QoS classes from newconf, return their ids"""
+        ended = [classuri for classuri, items in activeConfig.get("hostqos", {}).items() if self._ended(hostqosWindow(items))]
+        for classuri in ended:
+            newconf["hostqos"].pop(classuri, None)
+        return ended
+
     def checkActiveConfig(self, activeConfig):
         """Check all Active Config"""
         newconf = copy.deepcopy(activeConfig)
@@ -754,10 +769,7 @@ class ConflictChecker(Timing, BWService):
                     for hostmap in newconf.get("SubnetMapping", {}).values():
                         hostmap.get("providesSubnet", {}).pop(subnet, None)
         # Host QoS Cleanup
-        for classuri, items in activeConfig.get("hostqos", {}).items():
-            if self._ended(hostqosWindow(items)):
-                cleaned.append(classuri)
-                newconf["hostqos"].pop(classuri, None)
+        cleaned += self._cleanHostQoS(activeConfig, newconf)
         # RST Cleanup
         for rkey, rval in {
             "providesRoute": "RoutingMapping",

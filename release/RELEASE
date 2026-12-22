@@ -132,6 +132,11 @@ qos:
 - **`qos.shaping`** is optional; without it Agents shape both directions as before. When a site changes it, the Agent rewrites `/etc/firehol/fireqos.conf` and restarts FireQOS once (`clear_all_qos` + `start`), which removes the old ingress qdisc and IFB redirect.
 - **SENSE-O monitoring is opt-in:** after the Frontend upgrade run `siterm-sense-login login` (or `sense-login` in `siterm-fe-helper`) once per orchestrator. Without a login `SenseOMonitor` does nothing. If `MARIA_DB_PASSWORD` changes, stored logins cannot be decrypted and need a new login.
 - **Topology data:** down links, LAN nodes and virtual WAN port speeds appear once SNMPMonitoring regenerates `topology.json` after the Frontend upgrade.
+- **Host QoS (`kind: hostqos` intents and `hostqos` deltas): upgrade the Frontend and all Agents together.** An Agent reports `Summary.hostqos` once it can apply host QoS classes. The Frontend rejects host QoS for a host that does not report it, and for hosts with `agent.noqos` or `agent.norules`. Mix versions only briefly.
+- **Do not roll the Frontend back while host QoS intents are active.** An older Frontend drops the classes from the model, and the Agents remove them at their next Ruler run. They are not restored by a new upgrade. Delete the intents first, or create them again after a rollback.
+- **`GET /intents/schema`** still returns the path intent schema. Use `?kind=hostqos` for the host QoS schema.
+- **Host QoS permissions:** as for path intents, any identity with write permission can create a host QoS class on any NIC and delete any host QoS intent.
+- **FireQOS failures:** when FireQOS cannot start with new rules, the Agent restores the previous rules and still fails the Ruler run as before. It does not try the same rules again for 10 minutes.
 - **Version 1.6.6 is skipped.** The Frontend split published as Helm charts `1.6.6-pre1`/`1.6.6-pre2` on 2026-11-10 was reverted and is not part of this release. Sites that tried those charts should move to `1.6.7`.
 
 ### 🔗 Related Repository Changes

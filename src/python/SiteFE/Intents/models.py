@@ -5,9 +5,9 @@ import ipaddress
 import re
 from typing import Any, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from SiteFE.Intents.network import MAX_VLAN, NO_END
-from SiteRMLibs.MainUtilities import HOSTQOS_MIN_PREFIXLEN
+from SiteRMLibs.MainUtilities import HOSTQOS_MIN_PREFIXLEN, HOSTQOS_NAME
 
 NAME_RE = r"^[A-Za-z0-9_.:/-]{1,128}$"
 # Switch ports may contain single inner spaces (Dell OS10 "Port-channel 102", "Ethernet 1/1/1:1").
@@ -263,7 +263,7 @@ class Intent(BaseModel):
         }
 
 
-HOSTQOS_NAME_RE = r"^[A-Za-z0-9_-]{1,32}$"
+HOSTQOS_NAME_RE = f"^{HOSTQOS_NAME}$"
 
 
 class HostQoSClass(BaseModel):
@@ -348,8 +348,8 @@ def parseIntent(obj: Any) -> Intent | HostQoSIntent:
     return Intent.model_validate(obj)
 
 
-def intentSchema() -> dict[str, Any]:
-    """Return the JSON schema (draft 2020-12) of a path or a hostqos Intent."""
-    schema = TypeAdapter(Intent | HostQoSIntent).json_schema()
+def intentSchema(kind: str = "path") -> dict[str, Any]:
+    """Return the JSON schema (draft 2020-12) of a path (default) or hostqos Intent."""
+    schema = (HostQoSIntent if kind == "hostqos" else Intent).model_json_schema()
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
     return schema

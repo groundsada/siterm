@@ -20,6 +20,7 @@ import logging
 import logging.handlers
 import os
 import os.path
+import re
 import shlex
 import shutil
 import signal
@@ -425,6 +426,9 @@ def writeFileAtomic(path, content):
 # Shortest host QoS prefix per IP version, and the most host QoS classes on one NIC
 HOSTQOS_MIN_PREFIXLEN = {4: 8, 6: 16}
 HOSTQOS_MAX_CLASSES = 64
+# Host QoS class name, and the class URI which ends in it, shared by the Frontend, the intent model and the Agent
+HOSTQOS_NAME = r"[A-Za-z0-9_-]{1,32}"
+HOSTQOS_CLASS = re.compile(rf":class\+({HOSTQOS_NAME})\Z")
 
 
 def getStrictNetwork(value, minPrefixLen=None):

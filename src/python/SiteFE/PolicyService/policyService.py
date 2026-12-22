@@ -37,6 +37,7 @@ from SiteRMLibs.CustomExceptions import (
 from SiteRMLibs.DefaultParams import DELTA_COMMIT_TIMEOUT
 from SiteRMLibs.GitConfig import getGitConfig
 from SiteRMLibs.MainUtilities import (
+    HOSTQOS_CLASS,
     HOSTQOS_MIN_PREFIXLEN,
     contentDB,
     createDirs,
@@ -59,8 +60,11 @@ from SiteRMLibs.MainUtilities import (
 )
 from SiteRMLibs.timing import Timing
 
-HOSTQOS_CLASS = re.compile(r":class\+([A-Za-z0-9_-]{1,32})\Z")
-HOSTQOS_TAG = re.compile(r"^local\+[A-Za-z0-9_-]{1,64}$")
+HOSTQOS_TAG = re.compile(r"local\+[A-Za-z0-9_-]{1,64}")
+# Plain IRI characters only: nothing else may reach activeDeltas, the model or the logs
+HOSTQOS_IRI = re.compile(r"[A-Za-z0-9._:+/-]+")
+# Last second datetime can show (year 9999)
+HOSTQOS_MAX_TIME = 253402300799
 
 
 def getError(ex):
@@ -169,6 +173,7 @@ class PolicyService(RDFHelper, Timing, BWService):
         self.scannedRoutes = []
         self.newActive = {}
         self._addedTriples = set()
+        self.malformedHostQoS = {}
 
     def __generateStartEnd(self):
         """Generate start and end time for existsDuring"""
@@ -404,16 +409,37 @@ class PolicyService(RDFHelper, Timing, BWService):
 
     def _hostQoSEntry(self, gIn, nicPort, classPort, name):
         """Parse and validate one host QoS class. Returns (hostname, nic, entry); raises ValueError if malformed."""
-        nml, mrs = self.prefixes["nml"], self.prefixes["mrs"]
         parts = [item for item in str(nicPort)[len(self.prefixes["site"]) :].split(":") if item]
         if not str(nicPort).startswith(f"{self.prefixes['site']}:") or len(parts) != 2:
             raise ValueError("parent is not a host port")
         hostname, nic = parts
-        tags = [str(tag) for tag in self.queryGraph(gIn, classPort, search=URIRef(f"{mrs}tag"))]
-        if len(tags) != 1 or not HOSTQOS_TAG.match(tags[0]) or str(classPort) != f"{nicPort}:conn+{tags[0]}:class+{name}":
+        tags = [str(tag) for tag in self.queryGraph(gIn, classPort, search=URIRef(f"{self.prefixes['mrs']}tag"))]
+        if len(tags) != 1 or not HOSTQOS_TAG.fullmatch(tags[0]) or str(classPort) != f"{nicPort}:conn+{tags[0]}:class+{name}":
             raise ValueError("tag does not match the class URI")
+        if len(self.queryGraph(gIn, classPort, search=URIRef(f"{self.prefixes['nml']}existsDuring"))) > 1:
+            raise ValueError("at most one lifetime is allowed")
         entry = {"uri": str(classPort), "_params": {"tag": tags[0]}}
         self.getTimeScheduling(gIn, classPort, entry)
+        entry["hasService"] = self._hostQoSService(gIn, classPort)
+        entry["hasNetworkAddress"] = self._hostQoSAddress(gIn, classPort)
+        self._hostQoSCheckValues(nicPort, entry)
+        return hostname, nic, entry
+
+    @staticmethod
+    def _hostQoSCheckValues(nicPort, entry):
+        """Class IRIs must be plain and the lifetime a sane time range. Raises ValueError otherwise."""
+        iris = [str(nicPort), entry["uri"], entry["hasService"]["uri"], *(addr["uri"] for addr in entry["hasNetworkAddress"].values())]
+        life = entry["_params"].get("existsDuring", {})
+        iris.append(life.get("uri", "x"))
+        if not all(HOSTQOS_IRI.fullmatch(iri) for iri in iris):
+            raise ValueError("IRI has characters other than A-Z a-z 0-9 . _ : + / -")
+        times = [life[key] for key in ("start", "end") if key in life]
+        if not all(isinstance(val, int) and 0 <= val <= HOSTQOS_MAX_TIME for val in times) or len(times) == 2 and times[0] > times[1]:
+            raise ValueError("lifetime must be a time range between 1970 and year 9999")
+
+    def _hostQoSService(self, gIn, classPort):
+        """Parse and validate the bandwidth service of a host QoS class. Raises ValueError if malformed."""
+        nml, mrs = self.prefixes["nml"], self.prefixes["mrs"]
         services = self.queryGraph(gIn, classPort, search=URIRef(f"{nml}hasService"))
         if len(services) != 1:
             raise ValueError("exactly one bandwidth service is required")
@@ -423,10 +449,13 @@ class PolicyService(RDFHelper, Timing, BWService):
             vals[key] = str(found[0]) if len(found) == 1 else None
         if vals["type"] != "guaranteedCapped" or vals["unit"] != "mbps":
             raise ValueError("service must be guaranteedCapped in mbps")
-        commit, maxbw = int(vals["reservableCapacity"]), int(vals["maximumCapacity"])
+        try:
+            commit, maxbw = int(vals["reservableCapacity"]), int(vals["maximumCapacity"])
+        except (TypeError, ValueError) as ex:
+            raise ValueError("reservableCapacity and maximumCapacity must be whole numbers") from ex
         if commit <= 0 or maxbw < commit:
             raise ValueError("capacities must satisfy 0 < commit <= max")
-        entry["hasService"] = {
+        return {
             "uri": str(svc),
             "type": "guaranteedCapped",
             "unit": "mbps",
@@ -436,6 +465,10 @@ class PolicyService(RDFHelper, Timing, BWService):
             "maximumCapacity": maxbw,
             "availableCapacity": int(vals["availableCapacity"] or commit),
         }
+
+    def _hostQoSAddress(self, gIn, classPort):
+        """Parse and validate the prefix of a host QoS class. Raises ValueError if malformed."""
+        mrs = self.prefixes["mrs"]
         addrs = self.queryGraph(gIn, classPort, search=URIRef(f"{mrs}hasNetworkAddress"))
         types = self.queryGraph(gIn, addrs[0], search=URIRef(f"{mrs}type")) if len(addrs) == 1 else []
         values = self.queryGraph(gIn, addrs[0], search=URIRef(f"{mrs}value")) if len(addrs) == 1 else []
@@ -444,19 +477,22 @@ class PolicyService(RDFHelper, Timing, BWService):
         net = getStrictNetwork(str(values[0]), HOSTQOS_MIN_PREFIXLEN)
         if net is None or f"ipv{net.version}-prefix-list" != str(types[0]):
             raise ValueError("prefix is not an exact network of a sensible length or does not match its type")
-        entry["hasNetworkAddress"] = {str(types[0]): {"uri": str(addrs[0]), "type": str(types[0]), "value": str(net)}}
-        return hostname, nic, entry
+        return {str(types[0]): {"uri": str(addrs[0]), "type": str(types[0]), "value": str(net)}}
 
     def _parseHostQoS(self, gIn, out):
         """Parse host QoS classes: child ports <host NIC>:conn+<tag>:class+<name>. Malformed classes are dropped."""
         for nicPort, classPort in list(gIn.subject_objects(URIRef(f"{self.prefixes['nml']}hasBidirectionalPort"))):
             found = HOSTQOS_CLASS.search(str(classPort))
             if not found:
+                if ":conn+" in str(classPort) and ":class+" in str(classPort):
+                    self.malformedHostQoS[str(classPort)] = "class name must be 1 to 32 characters of A-Z a-z 0-9 _ -"
+                    self.scannedPorts[str(classPort)] = ["hasBidirectionalPort"]
                 continue
             try:
                 hostname, nic, entry = self._hostQoSEntry(gIn, nicPort, classPort, found.group(1))
             except (ValueError, TypeError, ArithmeticError) as ex:
-                self.logger.warning(f"Ignoring malformed host QoS class {classPort}: {ex}")
+                self.logger.warning("Ignoring malformed host QoS class %r: %s", str(classPort), ex)
+                self.malformedHostQoS[str(classPort)] = str(ex)
                 self.scannedPorts[str(classPort)] = ["hasBidirectionalPort"]
                 continue
             out.setdefault("hostqos", {}).setdefault(str(classPort), {}).setdefault(hostname, {})[nic] = entry
@@ -1097,6 +1133,15 @@ class PolicyService(RDFHelper, Timing, BWService):
                 currentGraph = self._addDeltasToModel(currentGraph, delta["content"])
         return currentGraph
 
+    def _checkHostQoSAdded(self, before, content):
+        """Reject an addition which brings a malformed host QoS class. The model parse drops such a class, so it would be accepted with no effect.
+        A class already malformed before the delta, or one a reduction removes, is not this delta's doing."""
+        if not content.get("addition"):
+            return
+        new = {uri: why for uri, why in self.malformedHostQoS.items() if before.get(uri) != why}
+        if new:
+            raise OverlapException("Malformed host QoS class: " + "; ".join(f"{uri}: {why}" for uri, why in sorted(new.items())))
+
     def acceptDelta(self, deltapath):
         """Accept delta."""
         self._refreshHosts()
@@ -1105,6 +1150,7 @@ class PolicyService(RDFHelper, Timing, BWService):
         activeDeltasDB = getActiveDeltas(self)
         self.currentActive = {"output": {}}
         self.currentActive["output"] = self.parseModel(currentGraph)
+        malformedBefore = dict(self.malformedHostQoS)
         # We need to take used IPs and VLANs from activeDeltasDB
         self.currentActive["output"]["usedIPs"] = activeDeltasDB["output"].get("usedIPs", {})
         self.currentActive["output"]["usedVLANs"] = activeDeltasDB["output"].get("usedVLANs", {})
@@ -1120,6 +1166,7 @@ class PolicyService(RDFHelper, Timing, BWService):
             self._addDeltasToModel(currentGraph, toDict.get("content", {}))
             self.newActive["output"] = self.parseModel(currentGraph)
             try:
+                self._checkHostQoSAdded(malformedBefore, toDict.get("content", {}))
                 self.conflictChecker.checkConflicts(self, self.newActive["output"], self.currentActive["output"], True)
             except (OverlapException, WrongIPAddress, ServiceNotReady) as ex:
                 self.logger.info(f"There was failure accepting delta. Failure {ex}")

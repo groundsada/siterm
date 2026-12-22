@@ -252,6 +252,9 @@ def deriveState(dbI, row: dict, now: int, active: dict | None = None) -> dict:
         state = "expired"
     # Not stored: an activeDeltas row that is missing or being rewritten must not fail an intent for good.
     key = "hostqos" if json.loads(row["body"]).get("kind") == "hostqos" else "vsw"
+    # A hostqos key is missing from the active config when no class is running
+    if key == "hostqos" and active:
+        active = {**active, key: active.get(key) or {}}
     if state == "activated" and active and key in active and not any(connid in active[key] for connid in json.loads(row["connids"])):
         state, error = "failed", "connection is not in the active configuration"
     return {**row, "state": state, "error": error}
@@ -363,19 +366,20 @@ async def getNetwork(
 @router.get(
     "/{sitename}/intents/schema",
     summary="Get the intent JSON schema",
-    description="Returns the JSON schema (draft 2020-12) of the intent request body.",
+    description="Returns the JSON schema (draft 2020-12) of the intent request body. The path intent by default, the host QoS intent with kind=hostqos.",
     tags=["Intents"],
     responses={200: {"description": "JSON schema"}, **DEFAULT_RESPONSES},
 )
 async def getIntentSchema(
     request: Request,
     sitename: str = Path(..., description="The site name.", examples=[startupConfig.get("SITENAME", "default")]),
+    kind: Literal["path", "hostqos"] = Query("path", description="Intent kind."),
     deps=Depends(apiReadDeps),
-    _forbid=Depends(forbidExtraQueryParams()),
+    _forbid=Depends(forbidExtraQueryParams("kind")),
 ):
     """Get the intent JSON schema."""
     checkSite(deps, sitename)
-    return _json(request, intentSchema())
+    return _json(request, intentSchema(kind))
 
 
 # =========================================================

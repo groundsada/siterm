@@ -62,10 +62,13 @@ from SiteRMLibs.CustomExceptions import (
     OverSubscribeException,
 )
 from SiteRMLibs.ipaddr import getInterfaceSpeed
-from SiteRMLibs.MainUtilities import execute as executeCmd
 from SiteRMLibs.MainUtilities import (
+    HOSTQOS_CLASS,
     HOSTQOS_MAX_CLASSES,
     HOSTQOS_MIN_PREFIXLEN,
+)
+from SiteRMLibs.MainUtilities import execute as executeCmd
+from SiteRMLibs.MainUtilities import (
     externalCommand,
     generateMD5,
     getAllFileContent,
@@ -78,7 +81,6 @@ from SiteRMLibs.MainUtilities import (
 COMPONENT = "QOS"
 FIREQOS_CONF = "/etc/firehol/fireqos.conf"
 # Host QoS class name is the trailing segment of the class URI. Host QoS classes match the LOCAL prefix: src on output, dst on input.
-HOSTQOS_CLASS = re.compile(r":class\+([A-Za-z0-9_-]{1,32})\Z")
 HOSTQOS_MATCH = {"input": "dst", "output": "src"}
 HOSTQOS_PREFIX = re.compile(r"[0-9a-fA-F:.]+/[0-9]{1,3}\Z")
 # Seconds before FireQOS gets the same QoS rules again after it failed to start with them
@@ -274,20 +276,37 @@ class QOS:
             return reqRate
         return totalRate
 
+    @staticmethod
+    def _minrate(items):
+        """FireQOS raises every class to 1% of the block rate, which would inflate small host classes. Blocks with host classes lower that floor."""
+        return " minrate 1mbit" if any(item.get("fixed") for item in items["items"]) else ""
+
+    def _ifbCollision(self, owners, intf, allQoS):
+        """FireQOS names the IFB device of an input block <first 11 characters of the NIC>-ifb, so NICs sharing them share one
+        IFB and the later block replaces the first. Skip the later block if host classes are involved. True if skipped."""
+        owner = owners.setdefault(intf[:11], intf)
+        if owner == intf or not any(item.get("fixed") for nic in (owner, intf) for item in allQoS[nic]["items"]):
+            return False
+        msg = f"QoS of {intf} not written. It shares the FireQOS IFB device name {intf[:11]}-ifb with {owner}"
+        self.logger.error(msg)
+        self.qosWarning = f"{self.qosWarning} {msg}".strip()
+        return True
+
     def prepareQoSFileL3(self, tmpFD, allQoS):
         """Add L3 QoS TC Rules"""
-        added = {}
-        direction = self._shapingDirection()
+        added, ifbOwner = {}, {}
         for qosType, mtype in {"input": "src", "output": "dst"}.items():
-            if direction not in (qosType, "bidirectional"):
+            if self._shapingDirection() not in (qosType, "bidirectional"):
                 continue
             for intf, items in allQoS.items():
+                if qosType == "input" and self._ifbCollision(ifbOwner, intf, allQoS):
+                    continue
                 names = {"default"} | {f"priority{num}" for num in range(len(items["items"]))}
                 for item in items["items"]:
                     if intf not in added or added[intf][qosType] == 0:
                         added.setdefault(intf, {"input": 0, "output": 0})
                         tmpFD.write(f"\n# SENSE {'Host QoS' if item.get('fixed') else 'L3 Routing Private NS'} Request\n")
-                        tmpFD.write(f"interface46 {intf} {intf}-{qosType} {qosType} rate {items['total']}mbit {self.qosparams}\n")
+                        tmpFD.write(f"interface46 {intf} {intf}-{qosType} {qosType} rate {items['total']}mbit {self.qosparams}{self._minrate(items)}\n")
                     if item.get("fixed"):
                         self._writeHostClass(tmpFD, item, qosType, items["total"], names)
                         added[intf][qosType] += 1
@@ -317,7 +336,7 @@ class QOS:
             name = f"{item['name']}-{num}"
         names.add(name)
         tmpFD.write(f"  class {name} commit {item['commit']}mbit max {min(item['max'], total)}mbit\n")
-        self.addMatchEntry(tmpFD, "match6" if ":" in item["prefix"] else "match", HOSTQOS_MATCH[qosType], item["prefix"])
+        self.addMatchEntry(tmpFD, "match6" if ":" in item["prefix"] else "match4", HOSTQOS_MATCH[qosType], item["prefix"])
 
     def _writeQoS(self, tmpFD, allQoS):
         """Add host QoS classes to the interface blocks, fit them to the interface and write them"""
@@ -457,7 +476,8 @@ class QOS:
                     continue
                 timing = nicVals if "_params" in nicVals else vals
                 item = self._hostQoSItem(classUri, nicVals)
-                if item and self._started(timing) and not self._ended(timing):
+                # The end is exclusive here, a class ending when the next one starts must not count twice
+                if item and self._started(timing) and getUTCnow() < self._getTimings(timing)["end"]:
                     self.hostQoS.setdefault(nic, []).append(item)
         for nic in list(self.hostQoS):
             commit = sum(item["commit"] for item in self.hostQoS[nic])
@@ -503,12 +523,11 @@ class QOS:
                 self.logger.info("QoS rules are equal. NTD")
             return
         digest = generateMD5(content)
-        try:
-            if digest == getAllFileContent(failedFile) and getUTCnow() - int(os.path.getmtime(failedFile)) < FIREQOS_RETRY:
-                self.qosWarning = f"{self.qosWarning} FireQOS failed to start with these QoS rules before. Not trying them again for {FIREQOS_RETRY} seconds unless they change.".strip()
-                return
-        except NotFoundError:
-            pass
+        if self._failedBefore(failedFile, digest):
+            self.qosWarning = f"{self.qosWarning} FireQOS failed to start with these QoS rules before. Not trying them again for {FIREQOS_RETRY} seconds unless they change.".strip()
+            if old and not self.fireqosActive():
+                self._restartRestored()
+            return
         self.logger.info("QoS rules are not equal. putting new config file")
         if old is not None:
             writeFileAtomic(f"{self.workDir}/fireqos.conf.bak", old)
@@ -518,16 +537,32 @@ class QOS:
             removeFile(failedFile)
         except (FailedInterfaceCommand, OSError) as ex:
             self.logger.error(f"FireQOS failed to start with new QoS rules. Restoring previous rules. Error: {ex}")
-            writeFileAtomic(failedFile, digest)
-            self.qosWarning = f"{self.qosWarning} FireQOS failed to start with new QoS rules. Previous rules restored. Error: {str(ex)[:500]}".strip()
             if old is None:
                 removeFile(FIREQOS_CONF)
             else:
                 writeFileAtomic(FIREQOS_CONF, old)
             try:
-                self.restartQos()
-            except (FailedInterfaceCommand, OSError) as exold:
-                self.logger.error(f"FireQOS failed to start with previous QoS rules. Error: {exold}")
+                writeFileAtomic(failedFile, digest)
+            except OSError as exmark:
+                self.logger.error(f"Could not write {failedFile}. FireQOS will try these rules again. Error: {exmark}")
+            self._restartRestored()
+            # As before, a failing start fails the Ruler run. Command output stays in the log, not in the exception the Agent reports.
+            raise FailedInterfaceCommand("FireQOS failed to start with the new QoS rules. Previous rules restored. See the Ruler log.") from ex
+
+    @staticmethod
+    def _failedBefore(failedFile, digest):
+        """True if FireQOS failed to start with these rules less than FIREQOS_RETRY seconds ago. An unreadable marker counts as none."""
+        try:
+            return digest == getAllFileContent(failedFile) and abs(getUTCnow() - int(os.path.getmtime(failedFile))) < FIREQOS_RETRY
+        except (NotFoundError, OSError, ValueError):
+            return False
+
+    def _restartRestored(self):
+        """Restart FireQOS with the previous rules, which are back in fireqos.conf"""
+        try:
+            self.restartQos()
+        except (FailedInterfaceCommand, OSError) as ex:
+            self.logger.error(f"FireQOS failed to start with previous QoS rules. Error: {ex}")
 
     def startqos(self):
         """Main Start."""

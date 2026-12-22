@@ -243,10 +243,15 @@ def capacity(state: SiteState, node: str, port: str) -> int | None:
     return val if val and val > 0 else None
 
 
+def hostSummary(state: SiteState, node: str) -> dict:
+    """Return the Summary the Agent of a host reported."""
+    return _dict(_dict(_dict(state.hosts.get(node)).get("hostinfo")).get("Summary"))
+
+
 def qosEnforced(state: SiteState, node: str, port: str) -> bool:
     """Mirror QualityOfService.checkQoSEnabled for a switch port, or the agent noqos flag for a host."""
     if nodeType(state, node) == "server":
-        return not _dict(_dict(_dict(_dict(_dict(state.hosts.get(node)).get("hostinfo")).get("Summary")).get("config")).get("agent")).get("noqos")
+        return not _dict(_dict(_dict(hostSummary(state, node).get("config")).get("agent"))).get("noqos")
     swlimit = _dict(state.main.get(node)).get("rate_limit", "")
     if swlimit != "" and not bool(swlimit):
         return False
@@ -282,21 +287,23 @@ def defaultCapacity(state: SiteState) -> int:
     return 100
 
 
+def hostqosView(entry: dict) -> dict:
+    """Return a hostqos entry with its lifetime, which PolicyService keeps on host/nic, as the entry _params every other connection has."""
+    params = next((_dict(data).get("_params") for host in entry.values() if isinstance(host, dict) for data in host.values() if isinstance(data, dict) and "_params" in data), None)
+    return {**entry, "_params": params or {}}
+
+
 def connections(state: SiteState) -> Iterator[tuple[str, dict]]:
     """Yield (connection id, entry) over vsw, singleport, kube and hostqos."""
     for key in CONN_KEYS:
         for connid, entry in _dict(state.active.get(key)).items():
             if isinstance(entry, dict):
-                yield str(connid), entry
+                yield str(connid), hostqosView(entry) if key == "hostqos" else entry
 
 
 def connWindow(entry: dict) -> tuple[int, int]:
     """Return (start, end) epoch seconds of a connection; missing start is 0 and missing end is 2147483647."""
-    params = entry.get("_params")
-    if params is None:
-        # hostqos keeps its lifetime on host/nic, not on the entry
-        params = next((_dict(data).get("_params") for host in entry.values() if isinstance(host, dict) for data in host.values() if isinstance(data, dict) and "_params" in data), None)
-    exists = _dict(_dict(params).get("existsDuring"))
+    exists = _dict(_dict(entry.get("_params")).get("existsDuring"))
     return _toInt(exists.get("start"), 0), _toInt(exists.get("end"), NO_END)
 
 

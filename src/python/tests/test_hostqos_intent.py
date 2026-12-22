@@ -1,4 +1,4 @@
-# pylint: disable=missing-function-docstring,missing-module-docstring,missing-class-docstring,protected-access,redefined-outer-name,too-few-public-methods,unused-argument
+# pylint: disable=missing-function-docstring,missing-module-docstring,missing-class-docstring,protected-access,redefined-outer-name,too-few-public-methods,unused-argument,too-many-arguments,too-many-positional-arguments
 import asyncio
 import importlib
 import json
@@ -13,8 +13,22 @@ from rdflib import RDF, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import XSD
 from SiteFE.Intents import hostqos as hq
 from SiteFE.Intents.delta import buildHostQoSDelta
-from SiteFE.Intents.models import HostQoSIntent, Intent, IntentError, intentSchema, parseIntent
-from SiteFE.Intents.network import SiteState, usedBandwidth, withoutConnection
+from SiteFE.Intents.models import (
+    HostQoSIntent,
+    Intent,
+    IntentError,
+    intentSchema,
+    parseIntent,
+)
+from SiteFE.Intents.network import (
+    NO_END,
+    SiteState,
+    connWindow,
+    usedBandwidth,
+    usedVlans,
+    withoutConnection,
+)
+from SiteRMLibs.MainUtilities import HOSTQOS_MAX_CLASSES
 
 MRS = Namespace("http://schemas.ogf.org/mrs/2013/12/topology#")
 NML = Namespace("http://schemas.ogf.org/nml/2013/03/base#")
@@ -36,7 +50,7 @@ def body(**over):
 
 def makeState(active=None, noqos=False, cap=100000, hosts=None):
     intf = {"bwParams": {"maximumCapacity": cap}} if cap else {}
-    host = {"hostinfo": {"NetInfo": {"interfaces": {"eth0": intf}}, "Summary": {"config": {"agent": {"noqos": noqos}}}}}
+    host = {"hostinfo": {"NetInfo": {"interfaces": {"eth0": intf}}, "Summary": {"hostqos": True, "config": {"agent": {"noqos": noqos}}}}}
     main = {"site": {"domain": "example.org", "year": "2024", "switch": [], "default_params": {"starttime": {"seconds": 10}, "endtime": {"months": 3}}}}
     return SiteState("site", main, {}, hosts or {"h1": host}, {}, active or {}, NOW)
 
@@ -136,10 +150,10 @@ def test_invalid_top_level_rejected(over):
         parseIntent(body(**over))
 
 
-def test_schema_describes_both_kinds():
-    schema = intentSchema()
-    kinds = [item["properties"]["kind"] for item in (schema["$defs"][ref["$ref"].split("/")[-1]] for ref in schema["anyOf"])]
-    assert {kind.get("const", kind.get("default")) for kind in kinds} == {"path", "hostqos"}
+def test_schema_path_unchanged_and_hostqos_on_request():
+    path = intentSchema()
+    assert path["properties"]["connections"] and "required" in path and "anyOf" not in path
+    assert intentSchema("hostqos")["properties"]["kind"]["const"] == "hostqos"
 
 
 def test_unknown_kind_and_path_default():
@@ -163,7 +177,7 @@ def resolve(state, **over):
 def test_resolve_default_window_and_document():
     doc = resolve(makeState())
     assert doc["_internal"] == {"start": NOW + 10, "end": NOW + 90 * 86400, "uri": NIC_URI}
-    assert doc["bandwidth"] == {"capacity": 100000, "reserved": 0, "committed": 42000, "available": 57000}
+    assert doc["bandwidth"] == {"capacity": 100000, "reserved": 0, "committed": 42000, "available": 58000}
     assert [c["name"] for c in doc["classes"]] == ["atlas", "cms"] and doc["unit"] == "mbps"
 
 
@@ -205,7 +219,7 @@ def test_resolve_bandwidth_is_window_aware():
     assert resolve(state, schedule=inside, classes=[dict(CLASS_B, commit=5000)])["bandwidth"]["reserved"] == 90000
     with pytest.raises(IntentError) as exc:  # 90000 reserved + 42000 > 100000 inside their window
         resolve(state, schedule=inside)
-    assert exc.value.slug == "insufficient-bandwidth" and exc.value.extra["max_capacity"] == 9000
+    assert exc.value.slug == "insufficient-bandwidth" and exc.value.extra["max_capacity"] == 10000
     with pytest.raises(IntentError):  # the 3 month default window overlaps them as well
         resolve(state)
 
@@ -218,13 +232,17 @@ def test_hostqos_window_is_read_from_host_nic():
     assert resolve(state, schedule={"start": iso(NOW + 100 * day), "end": iso(NOW + 101 * day)})["bandwidth"]["reserved"] == 0
 
 
-def test_commit_must_fit_capacity_less_reserved():
-    state = makeState(hosts={"h1": {"hostinfo": {"NetInfo": {"interfaces": {"eth0": {"bwParams": {"maximumCapacity": 100000, "reservedCapacity": 5000}}}}, "Summary": {"config": {"agent": {}}}}}})
-    one = [dict(CLASS_B, commit=95000, max=95000)]
-    assert resolve(state, classes=one)["bandwidth"]["available"] == 0
+def test_reserve_is_not_taken_out_twice():
+    # maximumCapacity is already published less reservedCapacity (NetInfo), so a class sees what a circuit sees
+    intf = {"bwParams": {"maximumCapacity": 99000, "reservedCapacity": 1000}}
+    state = makeState(hosts={"h1": {"hostinfo": {"NetInfo": {"interfaces": {"eth0": intf}}, "Summary": {"hostqos": True, "config": {"agent": {}}}}}})
+    assert resolve(state, classes=[dict(CLASS_B, commit=99000, max=99000)])["bandwidth"]["available"] == 0
     with pytest.raises(IntentError) as exc:
-        resolve(state, classes=[dict(CLASS_B, commit=95001, max=95001)])
-    assert exc.value.slug == "insufficient-bandwidth"
+        resolve(state, classes=[dict(CLASS_B, commit=50000, max=50000), dict(CLASS_A, commit=49001, max=50000)])
+    assert exc.value.slug == "insufficient-bandwidth" and exc.value.extra["max_capacity"] == 99000
+    avail = {"vsw": {"s1": entry(NOW, NOW + 10**8, 84000)}}
+    state = SiteState("site", state.main, {}, state.hosts, {}, avail, NOW)
+    assert resolve(state, classes=[dict(CLASS_B, commit=15000, max=15000)])["bandwidth"]["available"] == 0  # the same 15000 a circuit sees
 
 
 def test_default_end_counts_from_given_start():
@@ -288,6 +306,8 @@ def test_delta_triples_match_contract():
 
 # ---------------------------------------------------------------- REST dispatch
 class FakeDB:
+    """In-memory stand-in for the database."""
+
     def __init__(self):
         self.tables = {"intents": [], "instancestartend": []}
 
@@ -310,6 +330,8 @@ class FakeDB:
 
 
 class FakeRequest:
+    """Minimal request with a JSON body."""
+
     def __init__(self, data=None, contentType="application/json"):
         self._raw = json.dumps(data).encode() if data is not None else b""
         self.headers = {"content-type": contentType, "content-length": str(len(self._raw))}
@@ -337,6 +359,8 @@ def rest(monkeypatch):
         return {"State": "accepted"}
 
     class Api:
+        """Api stub: only genResponse is used."""
+
         @staticmethod
         def genResponse(request, data, headers=None, status_code=200):
             return JSONResponse(content=data, status_code=status_code, headers=headers)
@@ -352,11 +376,11 @@ def rest(monkeypatch):
             checkReadyState=lambda deps: True,
             checkSite=lambda *a, **k: None,
             depGetModel=lambda *a, **k: [{"uid": "model1"}],
-            forbidExtraQueryParams=lambda *a: (lambda: None),
+            forbidExtraQueryParams=lambda *a: lambda: None,
         ),
         "SiteFE.REST.Delta": stub(
             "SiteFE.REST.Delta",
-            DeltaItem=lambda **kw: types.SimpleNamespace(**kw),
+            DeltaItem=types.SimpleNamespace,
             _extract_sense_headers=lambda r: {},
             _getdeltas=lambda dbI, deltaID=None: {"state": "activated", "id": deltaID},
             _parseIdempotencyKey=lambda key: key,
@@ -394,7 +418,7 @@ def test_dry_run_hostqos(rest):
 
 def test_submit_get_delete_hostqos(rest):
     mod, deps = rest
-    status, rec, resp = submit(mod, deps, body())
+    status, rec, _ = submit(mod, deps, body())
     assert status == 202 and rec["state"] in ("committed", "scheduled", "activating", "activated")
     assert rec["intent"]["kind"] == "hostqos" and rec["intent"]["host"] == "h1" and rec["intent"]["nic"] == "eth0" and len(rec["intent"]["classes"]) == 2
     uid = rec["id"]
@@ -464,4 +488,30 @@ def test_derive_state_checks_hostqos_active_key(rest):
     ids = json.loads(row["connids"])
     assert mod.deriveState(deps["dbI"], row, NOW, {"hostqos": {ids[0]: {}}})["state"] == "activated"
     assert mod.deriveState(deps["dbI"], row, NOW, {"hostqos": {"other": {}}})["state"] == "failed"
-    assert mod.deriveState(deps["dbI"], row, NOW, {"vsw": {"other": {}}})["state"] == "activated" and uid
+    # No hostqos key at all means no class runs: the intent failed. No activeDeltas row (empty) leaves it alone.
+    assert mod.deriveState(deps["dbI"], row, NOW, {"vsw": {"other": {}}})["state"] == "failed" and uid
+    assert mod.deriveState(deps["dbI"], row, NOW, {})["state"] == "activated"
+
+
+def test_connwindow_of_other_kinds_is_unchanged():
+    # kube and singleport entries hold their window only on the ports: they stay always active
+    kube = {"h1": {"eth0": {"_params": {"existsDuring": {"start": NOW + 10, "end": NOW + 90 * 86400}}, "hasLabel": {"value": 100}}}}
+    state = makeState({"kube": {"k1": kube}})
+    far = (NOW + 120 * 86400, NOW + 121 * 86400)
+    assert connWindow(kube) == (0, NO_END) and 100 in usedVlans(state, "h1", *far)
+
+
+def test_agent_must_report_hostqos_and_enforce_qos():
+    for summary, slug in (({"config": {"agent": {}}}, "hostqos-not-supported"), ({"hostqos": True, "config": {"agent": {"norules": True}}}, "qos-not-enforced")):
+        state = makeState(hosts={"h1": {"hostinfo": {"NetInfo": {"interfaces": {"eth0": {"bwParams": {"maximumCapacity": 100000}}}}, "Summary": summary}}})
+        with pytest.raises(IntentError) as exc:
+            resolve(state)
+        assert exc.value.status == 422 and exc.value.slug == slug
+
+
+def test_class_count_is_checked_at_admission():
+    many = {f"u{i}:class+c": hqEntry(NOW - 10, NOW + 10**6, 1, prefix=f"10.{i}.0.0/16") for i in range(HOSTQOS_MAX_CLASSES)}
+    with pytest.raises(IntentError) as exc:
+        resolve(makeState({"hostqos": many}), classes=[dict(CLASS_B, prefix="11.0.0.0/16")])
+    assert exc.value.status == 409 and exc.value.slug == "too-many-classes"
+    resolve(makeState({"hostqos": dict(list(many.items())[:-2])}), classes=[dict(CLASS_B, prefix="11.0.0.0/16")])

@@ -5,7 +5,6 @@ import logging
 import os
 
 import pytest
-
 from SiteRMAgent.Ruler.Components import QOS as qosmod
 from SiteRMAgent.Ruler.Components.QOS import QOS
 from SiteRMAgent.Ruler.OverlapLib import OverlapLib
@@ -104,7 +103,7 @@ def delta(*entries):
 
 def block(qosType, rate, classes, reserved=1000):
     """Expected FireQOS block text: classes is a list of (name, commit, max, matchline) strings."""
-    out = f"\n# SENSE Host QoS Request\ninterface46 {NIC} {NIC}-{qosType} {qosType} rate {rate}mbit balanced\n"
+    out = f"\n# SENSE Host QoS Request\ninterface46 {NIC} {NIC}-{qosType} {qosType} rate {rate}mbit balanced minrate 1mbit\n"
     for name, commit, mx, match in classes:
         out += f"  class {name} commit {commit}mbit max {mx}mbit\n    {match}\n"
     return out + f"  # Default - all remaining traffic gets mapped to default class\n  class default commit {reserved}mbit max {rate}mbit\n    match all\n"
@@ -127,7 +126,7 @@ def test_blocks_output_and_input(tmp_path):
     h = Harness(tmp_path, delta(hq("atlas"), hq("cms", 10000, 50000, "10.2.0.0/16")))
     text = run(h)
     # intf_max 99000 - 42000 commits = 57000; block rate = 57000 + 42000 + 1000 reserve
-    classes = [("atlas", 32000, 100000, "match6 {} " + PREFIX6), ("cms", 10000, 50000, "match {} 10.2.0.0/16")]
+    classes = [("atlas", 32000, 100000, "match6 {} " + PREFIX6), ("cms", 10000, 50000, "match4 {} 10.2.0.0/16")]
     for qosType, mtype in (("input", "dst"), ("output", "src")):
         assert block(qosType, 100000, [(n, c, m, ml.format(mtype)) for n, c, m, ml in classes]) in text
     assert text.count("interface46") == 2
@@ -148,7 +147,7 @@ def test_no_hostqos_is_legacy_output(tmp_path):
 def test_merge_with_l3_item_hostlevel(tmp_path):
     text = run(Harness(tmp_path, delta(hq("atlas")), activeNow={NIC: l3item()}))
     assert text.count("interface46") == 2
-    out = text[text.index("interface46 eth0 eth0-output"):]
+    out = text[text.index("interface46 eth0 eth0-output") :]
     assert out.index("class priority0 commit 10000mbit max 100000mbit") < out.index("class atlas commit 32000mbit max 100000mbit")
     assert "interface46 eth0 eth0-output output rate 100000mbit balanced" in text
     # L3 keeps remote prefix semantics (output matches dst), host class matches the local prefix (output src)
@@ -214,12 +213,12 @@ def test_write_host_class_refuses_unsafe_prefix(tmp_path):
     with open(out, "w", encoding="utf-8") as fd:
         h._writeHostClass(fd, {"name": "evil", "commit": 1, "max": 1, "prefix": "fe80::%a$(id)/64", "fixed": True}, "output", 1000, set())
         h._writeHostClass(fd, {"name": "ok", "commit": 1, "max": 1, "prefix": "10.0.0.0/8", "fixed": True}, "output", 1000, set())
-    assert out.read_text() == "  class ok commit 1mbit max 1mbit\n    match src 10.0.0.0/8\n"
+    assert out.read_text() == "  class ok commit 1mbit max 1mbit\n    match4 src 10.0.0.0/8\n"
 
 
 def test_floored_l3_item_does_not_push_commits_above_block_rate(tmp_path):
     text = run(Harness(tmp_path, delta(hq("big", 98900, 99000, "10.2.0.0/16")), activeNow={NIC: l3item()}))
-    out = text[text.index("interface46 eth0 eth0-output"):]
+    out = text[text.index("interface46 eth0 eth0-output") :]
     rate = int(out.split("rate ")[1].split("mbit")[0])
     commits = [int(line.split("commit ")[1].split("mbit")[0]) for line in out.splitlines() if line.startswith("  class ")]
     assert sum(commits) <= rate
@@ -233,7 +232,7 @@ def test_class_names_unique_per_block(tmp_path):
         hq("priority0", 1000, 2000, "10.4.0.0/16", uri="u4:class+priority0"),
     ]
     text = run(Harness(tmp_path, delta(*entries), activeNow={NIC: l3item()}))
-    out = text[text.index("interface46 eth0 eth0-output"):]
+    out = text[text.index("interface46 eth0 eth0-output") :]
     names = [line.split()[1] for line in out.splitlines() if line.startswith("  class ")]
     assert len(names) == len(set(names)) == 6
     assert {"priority0", "atlas", "atlas-1", "default", "default-1", "priority0-1"} == set(names)
@@ -353,17 +352,19 @@ def test_equal_rules_restart_when_fireqos_inactive(tmp_path):
 def test_rollback_after_failed_start_and_no_retry(tmp_path):
     (tmp_path / "fireqos.conf").write_text("old rules\n")
     h = Harness(tmp_path, delta(hq("atlas")), startFails=lambda content: "class atlas" in content)
-    h.startqos()
+    with pytest.raises(FailedInterfaceCommand) as exc:
+        h.startqos()
     assert (tmp_path / "fireqos.conf").read_text() == "old rules\n"
     assert len(h.starts) == 2 and h.starts[1] == "old rules\n"  # failed start, then restart with restored file
-    assert "Previous rules restored" in h.qosWarning and "bad line 3" in h.qosWarning
+    assert "Previous rules restored" in str(exc.value) and "bad line 3" not in str(exc.value) + h.qosWarning
     assert sorted(os.listdir(tmp_path)) == ["fireqos.conf", "fireqos.conf.bak", "fireqos.failed"]
     # same failing content again: not retried, warning stays
     h.startqos()
     assert len(h.starts) == 2 and "not trying" in h.qosWarning.lower()
     # content changed: tried again
     h.activeFromFE = {"output": {"hostqos": delta(hq("atlas", 1000, 2000, "10.8.0.0/16"))}}
-    h.startqos()
+    with pytest.raises(FailedInterfaceCommand):
+        h.startqos()
     assert len(h.starts) == 4
     # failing rules are gone, old rules come back as wanted: marker cleared, success
     h.activeFromFE = {"output": {"hostqos": {}}}
@@ -375,7 +376,8 @@ def test_rollback_after_failed_start_and_no_retry(tmp_path):
 def test_failed_content_is_retried_after_the_retry_time(tmp_path):
     (tmp_path / "fireqos.conf").write_text("old rules\n")
     h = Harness(tmp_path, delta(hq("atlas")), startFails=lambda content: "class atlas" in content)
-    h.startqos()
+    with pytest.raises(FailedInterfaceCommand):
+        h.startqos()
     h.startqos()
     assert len(h.starts) == 2
     old = getUTCnow() - qosmod.FIREQOS_RETRY - 1
@@ -386,9 +388,10 @@ def test_failed_content_is_retried_after_the_retry_time(tmp_path):
 
 
 def test_failed_start_without_previous_conf_removes_new_one(tmp_path):
-    h = Harness(tmp_path, delta(hq("atlas")), startFails=lambda content: bool(content))
-    h.startqos()
-    assert not (tmp_path / "fireqos.conf").exists() and h.qosWarning
+    h = Harness(tmp_path, delta(hq("atlas")), startFails=bool)
+    with pytest.raises(FailedInterfaceCommand):
+        h.startqos()
+    assert not (tmp_path / "fireqos.conf").exists()
 
 
 class RulerHarness(Ruler):
@@ -437,3 +440,89 @@ def test_ruler_noqos_unaffected(tmp_path):
     ruler = RulerHarness(tmp_path, noqos=True)
     ruler.startwork()
     assert ruler.calls == ["dscp"]
+
+
+def test_ipv4_and_ipv6_matches_use_the_family_keyword(tmp_path):
+    # FireQOS writes an IPv6 filter for a plain match inside interface46, which tc rejects for an IPv4 prefix
+    text = run(Harness(tmp_path, delta(hq("atlas"), hq("cms", 10000, 50000, "10.2.0.0/16"))))
+    for line in (line.split() for line in text.splitlines() if line.strip().startswith("match") and "all" not in line):
+        assert (line[0], ":" in line[2]) in (("match4", False), ("match6", True))
+
+
+def test_host_blocks_have_minrate_and_legacy_blocks_do_not(tmp_path):
+    # FireQOS raises every class to 1% of the block rate unless minrate is given
+    assert run(Harness(tmp_path, delta(hq("atlas")))).count(" balanced minrate 1mbit\n") == 2
+    legacy = run(Harness(tmp_path, activeNow={"eth0": l3item()}))
+    assert "interface46 eth0 eth0-input input" in legacy and "minrate" not in legacy
+
+
+def test_ifb_name_collision_skips_the_later_host_block(tmp_path):
+    h = Harness(tmp_path)
+    cls = {"name": "a", "commit": 1000, "max": 2000, "prefix": PREFIX6, "fixed": True}
+    allQoS = {nic: {"items": [dict(cls)], "total": 10000, "reserved": 1000, "master_intf": nic} for nic in ("enp175s0f0np0", "enp175s0f0np1")}
+    with open(tmp_path / "out", "w+", encoding="utf-8") as fd:
+        h.prepareQoSFileL3(fd, allQoS)
+        fd.seek(0)
+        text = fd.read()
+    assert text.count("enp175s0f0np0-input input") == 1 and "enp175s0f0np1-input" not in text
+    assert text.count("enp175s0f0np1-output output") == 1  # only the shared IFB is a problem
+    assert "enp175s0f0n-ifb" in h.qosWarning
+
+
+def test_class_end_is_exclusive(tmp_path, monkeypatch):
+    # Class A ends and class B starts at second T: the Frontend counts them as back to back, so must the Agent
+    t = NOW + 1000
+    for mod in (qosmod, __import__("SiteRMLibs.timing", fromlist=["x"])):
+        monkeypatch.setattr(mod, "getUTCnow", lambda: t)
+    h = Harness(tmp_path, delta(hq("a", 60000, 60000, "10.1.0.0/16", end=t), hq("b", 60000, 60000, "10.2.0.0/16", start=t, uri="urn:ogf:network:t2:h1:eth0:conn+local+u2:class+b")))
+    text = run(h)
+    assert "class b " in text and "class a " not in text and h.qosWarning == ""
+
+
+def test_failed_marker_does_not_block_restoring_the_old_rules(tmp_path):
+    (tmp_path / "fireqos.conf").write_text("old rules\n")
+    h = Harness(tmp_path, delta(hq("atlas")), startFails=bool)
+    with pytest.raises(FailedInterfaceCommand):
+        h.startqos()  # new rules fail and the restore start fails too
+    h.startFails, h.active = lambda content: False, False
+    h.startqos()
+    assert len(h.starts) == 3 and h.starts[2] == "old rules\n" and "not trying" in h.qosWarning.lower()
+
+
+@pytest.mark.parametrize("marker", ["binary", "future"])
+def test_unusable_failed_marker_is_ignored(tmp_path, marker):
+    (tmp_path / "fireqos.conf").write_text("old rules\n")
+    h = Harness(tmp_path, delta(hq("atlas")), startFails=lambda content: "class atlas" in content)
+    with pytest.raises(FailedInterfaceCommand):
+        h.startqos()
+    path = tmp_path / "fireqos.failed"
+    if marker == "binary":
+        path.write_bytes(b"\xff\xfe\x00")
+    else:
+        os.utime(path, (NOW + 10**7, NOW + 10**7))
+    h.startFails = lambda content: False
+    h.startqos()
+    assert "class atlas" in h.starts[-1] and not path.exists()
+
+
+def test_failed_marker_write_error_still_restores_the_old_rules(tmp_path, monkeypatch):
+    (tmp_path / "fireqos.conf").write_text("old rules\n")
+    h = Harness(tmp_path, delta(hq("atlas")), startFails=lambda content: "class atlas" in content)
+    real = qosmod.writeFileAtomic
+
+    def write(path, content):
+        if path.endswith("fireqos.failed"):
+            raise OSError("no space")
+        real(path, content)
+
+    monkeypatch.setattr(qosmod, "writeFileAtomic", write)
+    with pytest.raises(FailedInterfaceCommand):
+        h.startqos()
+    assert (tmp_path / "fireqos.conf").read_text() == "old rules\n" and h.starts[-1] == "old rules\n"
+
+
+def test_failed_start_reports_no_command_output(tmp_path):
+    h = Harness(tmp_path, delta(hq("atlas")), startFails=lambda content: "class atlas" in content)
+    with pytest.raises(FailedInterfaceCommand) as exc:
+        h.startqos()
+    assert "Err:" not in str(exc.value) and "Err:" not in h.qosWarning
