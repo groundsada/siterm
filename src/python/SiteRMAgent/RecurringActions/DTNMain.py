@@ -185,6 +185,8 @@ class RecurringAction:
         dic["updatedate"] = getUTCnow()
         dic["Summary"].setdefault("config", {})
         dic["Summary"]["config"] = self.config.getraw("MAIN")
+        # The Frontend accepts host QoS (hostqos) only for Agents which report this
+        dic["Summary"]["hostqos"] = True
         # Set default version info for metadata
         dic["Summary"]["config"].setdefault("general", {})
         dic["Summary"]["config"]["general"].setdefault("metadata", {})

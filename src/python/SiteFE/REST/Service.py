@@ -763,7 +763,7 @@ async def setinstancestartend(
     activeDeltas = activeDeltas[0]
     activeDeltas["output"] = evaldict(activeDeltas["output"])
     found = False
-    for key in ["singleport", "kube", "vsw", "rst"]:
+    for key in ["singleport", "kube", "vsw", "rst", "hostqos"]:
         if item.instanceid in activeDeltas.get("output", {}).get(key, {}):
             found = True
     if not found:

@@ -7,6 +7,7 @@ from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from SiteFE.Intents.network import MAX_VLAN, NO_END
+from SiteRMLibs.MainUtilities import HOSTQOS_MIN_PREFIXLEN, HOSTQOS_NAME
 
 NAME_RE = r"^[A-Za-z0-9_.:/-]{1,128}$"
 # Switch ports may contain single inner spaces (Dell OS10 "Port-channel 102", "Ethernet 1/1/1:1").
@@ -235,6 +236,7 @@ class Intent(BaseModel):
     """Path builder request."""
 
     model_config = ConfigDict(extra="forbid")
+    kind: Literal["path"] = "path"
     alias: str | None = Field(default=None, pattern=NAME_RE, max_length=64)
     connections: list[Connection] = Field(min_length=1, max_length=16)
     schedule: Schedule | None = None
@@ -261,8 +263,93 @@ class Intent(BaseModel):
         }
 
 
-def intentSchema() -> dict[str, Any]:
-    """Return the Intent JSON schema (draft 2020-12)."""
-    schema = Intent.model_json_schema()
+HOSTQOS_NAME_RE = f"^{HOSTQOS_NAME}$"
+
+
+class HostQoSClass(BaseModel):
+    """One host QoS class: name, local IP prefix, guaranteed rate (commit) and ceiling (max) in the intent unit."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(pattern=HOSTQOS_NAME_RE)
+    prefix: str
+    commit: int = Field(strict=True, gt=0)
+    max: int = Field(strict=True, gt=0)
+
+    @field_validator("prefix")
+    @classmethod
+    def _checkPrefix(cls, value):
+        """Prefix must be an exact CIDR network (host bits clear) of a sensible length."""
+        try:
+            net = ipaddress.ip_network(value, strict=True) if "/" in value and "%" not in value else None
+        except ValueError as ex:
+            raise ValueError(f"invalid prefix: {ex}") from ex
+        if net is None:
+            raise ValueError("prefix needs an explicit /prefix length and no scope id")
+        _checkPrefixLen(net)
+        if net.prefixlen < HOSTQOS_MIN_PREFIXLEN[net.version]:
+            raise ValueError(f"IPv{net.version} prefix length must be >= {HOSTQOS_MIN_PREFIXLEN[net.version]}")
+        return str(net)
+
+    @model_validator(mode="after")
+    def _checkRates(self):
+        """Max must not be below commit."""
+        if self.max < self.commit:
+            raise ValueError("max must be >= commit")
+        return self
+
+
+class HostQoSIntent(BaseModel):
+    """Host QoS request: classes (name, prefix, commit, max) on one NIC of one host."""
+
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["hostqos"]
+    alias: str | None = Field(default=None, pattern=NAME_RE, max_length=64)
+    host: str = Field(pattern=NAME_RE, max_length=128)
+    nic: str = Field(pattern=NAME_RE, max_length=128)
+    unit: Literal["mbps", "gbps"] = "mbps"
+    classes: list[HostQoSClass] = Field(min_length=1, max_length=16)
+    schedule: Schedule | None = None
+
+    @field_validator("classes")
+    @classmethod
+    def _checkClasses(cls, value):
+        """Class names must be unique and prefixes must not overlap."""
+        names = [item.name for item in value]
+        if len(set(names)) != len(names):
+            raise ValueError("class names must be unique")
+        nets = [ipaddress.ip_network(item.prefix) for item in value]
+        for idx, net in enumerate(nets):
+            for other in nets[idx + 1 :]:
+                if net.version == other.version and net.overlaps(other):
+                    raise ValueError(f"prefixes {net} and {other} overlap")
+        return value
+
+    def toResolverDict(self, now: int) -> dict[str, Any]:  # pylint: disable=unused-argument
+        """Return the plain dict the host QoS resolver consumes (rates in Mbit/s, window members None when not given)."""
+        mult = 1000 if self.unit == "gbps" else 1
+        sched = self.schedule or Schedule()
+        return {
+            "kind": self.kind,
+            "alias": self.alias,
+            "host": self.host,
+            "nic": self.nic,
+            "schedule": {"start": int(sched.start.timestamp()) if sched.start else None, "end": int(sched.end.timestamp()) if sched.end else None},
+            "classes": [{"name": item.name, "prefix": item.prefix, "commit": item.commit * mult, "max": item.max * mult} for item in self.classes],
+        }
+
+
+def parseIntent(obj: Any) -> Intent | HostQoSIntent:
+    """Validate a request body by its kind (absent means path); raise ValidationError or IntentError."""
+    kind = obj.get("kind", "path") if isinstance(obj, dict) else "path"
+    if kind == "hostqos":
+        return HostQoSIntent.model_validate(obj)
+    if kind != "path":
+        raise IntentError(422, "invalid-intent", "Invalid intent", "The intent failed validation.", [{"pointer": "/kind", "detail": "kind must be path or hostqos"}])
+    return Intent.model_validate(obj)
+
+
+def intentSchema(kind: str = "path") -> dict[str, Any]:
+    """Return the JSON schema (draft 2020-12) of a path (default) or hostqos Intent."""
+    schema = (HostQoSIntent if kind == "hostqos" else Intent).model_json_schema()
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
     return schema

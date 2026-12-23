@@ -15,10 +15,12 @@ import email.utils as eut
 import fcntl
 import functools
 import hashlib
+import ipaddress
 import logging
 import logging.handlers
 import os
 import os.path
+import re
 import shlex
 import shutil
 import signal
@@ -407,6 +409,40 @@ def removeFile(fileLoc):
         os.unlink(fileLoc)
         return True
     return False
+
+
+def writeFileAtomic(path, content):
+    """Write content to a temp file in the same directory and replace path with it. Temp file is removed on any error."""
+    fd, tmpName = tempfile.mkstemp(dir=os.path.dirname(path) or ".", prefix=".tmp-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as out:
+            out.write(content)
+        os.replace(tmpName, path)
+    except BaseException:
+        removeFile(tmpName)
+        raise
+
+
+# Shortest host QoS prefix per IP version, and the most host QoS classes on one NIC
+HOSTQOS_MIN_PREFIXLEN = {4: 8, 6: 16}
+HOSTQOS_MAX_CLASSES = 64
+# Host QoS class name, and the class URI which ends in it, shared by the Frontend, the intent model and the Agent
+HOSTQOS_NAME = r"[A-Za-z0-9_-]{1,32}"
+HOSTQOS_CLASS = re.compile(rf":class\+({HOSTQOS_NAME})\Z")
+
+
+def getStrictNetwork(value, minPrefixLen=None):
+    """Return ip network of an exact CIDR string (prefix length given, no host bits set, no IPv6 scope id),
+    None if it is not one or its prefix length is below the minPrefixLen {ip version: length}."""
+    if not isinstance(value, str) or "/" not in value or "%" in value:
+        return None
+    try:
+        net = ipaddress.ip_network(value, strict=True)
+    except ValueError:
+        return None
+    if minPrefixLen and net.prefixlen < minPrefixLen[net.version]:
+        return None
+    return net
 
 
 def fileLock(func):

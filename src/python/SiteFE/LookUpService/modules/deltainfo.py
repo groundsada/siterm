@@ -271,6 +271,20 @@ class DeltaInfo:
                                 }
                                 self._addRouteEntry(**netadd)
 
+    def addHostQoSInfo(self):
+        """Add host QoS classes as child ports of the host NIC, with lifetime, bandwidth service and prefix"""
+        for classuri, hosts in self.activeDeltas.get("output", {}).get("hostqos", {}).items():
+            for host, nics in hosts.items():
+                for nic, entry in nics.items():
+                    self.addToGraph(["site", self._addPort(hostname=host, portName=nic)], ["nml", "hasBidirectionalPort"], ["site", classuri])
+                    self.addToGraph(["site", classuri], ["rdf", "type"], ["nml", "BidirectionalPort"])
+                    self._addParams(entry, classuri)
+                    # _addService rewrites hasService uri, so it works on a copy
+                    self._addService({"_params": entry.get("_params", {}), "hasService": dict(entry.get("hasService", {}))}, classuri)
+                    for addr in entry.get("hasNetworkAddress", {}).values():
+                        self.addToGraph(["site", classuri], ["mrs", "hasNetworkAddress"], ["site", addr["uri"]])
+                        self._addNetworkAddressEntry(**addr)
+
     def addDeltaInfo(self):
         """Append all deltas to Model."""
         # Virtual Switching Info
@@ -289,6 +303,8 @@ class DeltaInfo:
         # Add Single port info
         for urn, vals in self.activeDeltas.get("output", {}).get("singleport", {}).items():
             self.addvswInfo(vals, urn)
+        # Add Host QoS classes
+        self.addHostQoSInfo()
         # Routing Service Info
         self.addRouteTables()
         self.addRoutes()

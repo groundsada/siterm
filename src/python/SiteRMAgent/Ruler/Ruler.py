@@ -191,6 +191,10 @@ class Ruler(DSCP, QOS, OverlapLib, BWService, Timing):
                 )
                 ex.codes = [CONFIG_MISMATCH]
                 raise ex
+            if self.qosWarning:
+                ex = ServiceWarning(self.qosWarning)
+                ex.codes = [CONFIG_MISMATCH]
+                raise ex
         else:
             self.logger.info("Agent is not configured to apply rules")
         self.logger.info("Ended function start")

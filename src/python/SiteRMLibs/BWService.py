@@ -8,6 +8,8 @@ Authors:
 Date: 2024/02/21
 """
 
+from SiteRMLibs.MainUtilities import getUTCnow
+
 
 class BWService:
     """BW Service - converts bandwidth to QoS understandable format."""
@@ -111,6 +113,13 @@ class BWService:
                 continue
             maxbw -= reservedRate[0]
             self.logger.debug(f"Device {device} port {port} has left {maxbw}")
+        # Host QoS classes keep their commit reserved while they are running
+        for uriData in self.activeDeltas.get("output", {}).get("hostqos", {}).values():
+            qos = uriData.get(device, {}).get(port, {})
+            window = qos.get("_params", {}).get("existsDuring", {})
+            if not qos.get("hasService") or not window.get("start", 0) <= getUTCnow() <= window.get("end", 2147483647):
+                continue
+            maxbw -= self.convertToRate(qos["hasService"])[0]
         if maxbw < 0:
             self.logger.warning(f"Device {device} port {port} has reserved more than allowed. {maxbw}")
             return 0
