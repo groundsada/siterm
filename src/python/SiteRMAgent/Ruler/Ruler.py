@@ -17,7 +17,11 @@ from SiteRMAgent.Ruler.Components.Routing import Routing
 from SiteRMAgent.Ruler.Components.VInterfaces import VInterfaces
 from SiteRMAgent.Ruler.OverlapLib import OverlapLib
 from SiteRMLibs.BWService import BWService
-from SiteRMLibs.CustomExceptions import CONFIG_MISMATCH, FailedGetDataFromFE, ServiceWarning
+from SiteRMLibs.CustomExceptions import (
+    CONFIG_MISMATCH,
+    FailedGetDataFromFE,
+    ServiceWarning,
+)
 from SiteRMLibs.GitConfig import getGitConfig
 from SiteRMLibs.HTTPLibrary import Requests
 from SiteRMLibs.MainUtilities import (
@@ -161,6 +165,13 @@ class Ruler(DSCP, QOS, OverlapLib, BWService, Timing):
         if self.activeDeltas != self.activeFromFE:
             self.siteDB.dumpFileContentAsJson(activeDeltasFile, self.activeFromFE)
 
+        if self.config.getboolean("qos", "admin_control"):
+            try:
+                self.adminQoS()
+            except Exception as ex:  # pylint: disable=broad-exception-caught
+                # The optional admin feature must never block SENSE layer 2/3 provisioning
+                self.logger.error(f"Admin QoS failed unexpectedly, continuing with SENSE rules: {ex}")
+
         if not self.config.getboolean("agent", "norules"):
             self.logger.info("Agent is configured to apply rules")
             for actKey, actCall in {
@@ -186,8 +197,7 @@ class Ruler(DSCP, QOS, OverlapLib, BWService, Timing):
                 self.logger.info("DSCP is not configured to be applied")
             if qosStop:
                 ex = ServiceWarning(
-                    f"QoS is stopped site wide until {qosStop.get('endtime')} (UTC epoch) "
-                    f"by {qosStop.get('requestedby', 'unknown')}. Reason: {qosStop.get('reason', 'not provided')}"
+                    f"QoS is stopped site wide until {qosStop.get('endtime')} (UTC epoch) " f"by {qosStop.get('requestedby', 'unknown')}. Reason: {qosStop.get('reason', 'not provided')}"
                 )
                 ex.codes = [CONFIG_MISMATCH]
                 raise ex
