@@ -469,10 +469,11 @@ def _inProgress() -> JSONResponse:
     summary="Submit or dry-run an intent",
     description=(
         "Resolves a path request and, unless `dry_run=true`, books it as a committed delta. A dry run needs read permission and has no side effects; "
-        "a submit needs write permission and returns 202. Send `Idempotency-Key` to retry safely. Errors are RFC 9457 problem documents."
+        "a submit needs write permission and returns 202. Send `Idempotency-Key` to retry safely. Errors are RFC 9457 problem documents. "
+        "A body with `kind: hostqos` (host, nic, classes with name, prefix, commit, max) reserves host QoS classes on a NIC instead of a path."
     ),
     tags=["Intents"],
-    openapi_extra=_bodyDoc("application/json", "Intent request, see GET /intents/schema."),
+    openapi_extra=_bodyDoc("application/json", "Intent request, see GET /intents/schema (add ?kind=hostqos for the host QoS body)."),
     responses={
         200: {"description": "Dry-run document"},
         202: {"description": "Intent accepted and committed", "headers": {"Location": {"schema": {"type": "string"}}, "ETag": {"schema": {"type": "string"}}}},
